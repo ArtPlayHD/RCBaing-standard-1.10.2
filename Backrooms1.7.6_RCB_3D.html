@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#15120a">
+<title>BACKROOMS INFINITE — RCB Edition</title>
+<style>
+:root{--acid:#d6d08a;--gold:#b5a45e;--panel:rgba(17,16,10,.88);--line:rgba(226,215,145,.28)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090906;color:#eee9d0;font-family:Consolas,Monaco,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+#gameCanvas{position:fixed;inset:0;width:100%;height:100%;display:none;image-rendering:pixelated}
+#overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,rgba(75,67,30,.25),transparent 55%),linear-gradient(135deg,#100f09,#050504 70%);overflow:auto}
+#overlay:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px),repeating-linear-gradient(90deg,transparent 0 5px,#d9d19b 6px)}
+.menu{position:relative;width:min(760px,calc(100% - 32px));padding:clamp(24px,5vw,52px);border:1px solid var(--line);background:linear-gradient(145deg,rgba(31,29,17,.94),rgba(8,8,5,.96));box-shadow:0 25px 100px #000, inset 0 0 50px rgba(198,180,91,.06);text-align:center}
+.brand{font-size:clamp(2.1rem,7vw,5.4rem);font-weight:900;letter-spacing:.11em;line-height:.95;color:#e5dda6;text-shadow:0 0 8px #b5a45e,0 0 35px rgba(210,195,104,.35)}
+.sub{margin:18px 0 30px;color:#9d9879;letter-spacing:.28em;font-size:.75rem}
+.warning{margin:0 auto 28px;max-width:530px;padding:12px 16px;border-left:3px solid #b5a45e;background:rgba(190,170,75,.07);color:#c7c09a;font-size:.83rem;line-height:1.65;text-align:left}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.btn{min-width:175px;padding:14px 22px;border:1px solid #a99a55;background:linear-gradient(180deg,#474329,#242315);color:#f2e9b8;text-transform:uppercase;letter-spacing:.12em;font-weight:bold;transition:.18s;box-shadow:0 5px 0 #111008}
+.btn:hover,.btn:focus-visible{transform:translateY(-2px);border-color:#eee0a0;box-shadow:0 7px 20px rgba(198,180,91,.2);outline:none}
+.btn.secondary{background:rgba(255,255,255,.035);border-color:#625e43;color:#bdb795}
+#panelHelp,#panelSettings{display:none;margin-top:22px;padding:18px;text-align:left;background:rgba(0,0,0,.35);border:1px solid var(--line);color:#c5c0a0;line-height:1.8;font-size:.88rem}
+#panelSettings label{display:flex;justify-content:space-between;gap:20px;margin:10px 0}
+select,input[type=range]{accent-color:#c8bd79}
+#hud{display:none;position:fixed;z-index:3;top:14px;left:14px;right:14px;pointer-events:none;justify-content:space-between;gap:10px}
+.hudbox{padding:9px 13px;background:rgba(0,0,0,.62);border:1px solid rgba(226,215,145,.2);box-shadow:0 4px 20px #0008;color:#d9d2a4;font-size:clamp(.65rem,1.6vw,.9rem);letter-spacing:.08em}
+#crosshair{display:none;position:fixed;z-index:3;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#eee9c9;box-shadow:0 0 4px #000}
+#crosshair:before{width:12px;height:1px;top:5px}#crosshair:after{height:12px;width:1px;left:5px}
+#hint{display:none;position:fixed;z-index:3;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 13px;background:#0009;color:#aaa47f;font-size:.72rem;text-align:center}
+#minimap{display:none;position:fixed;z-index:3;right:14px;bottom:14px;width:132px;height:132px;border:1px solid #a89b58;background:#080805aa}
+#pause{display:none;position:fixed;inset:0;z-index:8;place-items:center;background:#000b}
+#pause .menu{width:min(440px,calc(100% - 30px))}
+#toast{position:fixed;z-index:10;top:20%;left:50%;transform:translateX(-50%);padding:10px 18px;background:#17160f;border:1px solid #b5a45e;color:#e7dfb0;opacity:0;transition:opacity .2s;pointer-events:none}
+.scan{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px);mix-blend-mode:soft-light}
+@media(max-width:560px){.menu{padding:25px 18px}.btn{width:100%}#minimap{width:100px;height:100px}.hudbox{padding:7px 9px}}
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<div id="overlay">
+ <main class="menu">
+  <div class="brand">BACKROOMS<br>INFINITE</div>
+  <div class="sub">R C B A I N G &nbsp; / &nbsp; SURVIVAL PROTOCOL</div>
+  <div class="warning">ОБЪЕКТ: НЕИЗВЕСТЕННОЕ ПРОСТРАНСТВО<br>СТАТУС: СИГНАЛ НЕСТАБИЛЕН<br>Не стой на месте. Если услышишь шаги — не оборачивайся слишком долго.</div>
+  <div class="actions">
+   <button class="btn" id="startBtn">Войти в комплекс</button>
+   <button class="btn secondary" id="helpBtn">Инструкция</button>
+   <button class="btn secondary" id="settingsBtn">Настройки</button>
+  </div>
+  <section id="panelHelp"><b>УПРАВЛЕНИЕ</b><br>W / S — вперёд и назад<br>A / D — движение в стороны<br>Мышь — осмотр по сторонам<br>Shift — ускорение · F — фонарь · Esc — пауза<br><br><b>ЗАДАЧА</b><br>Исследуй бесконечные коридоры, избегай сущностей и продержись как можно дольше. Красная отметка на радаре — опасность.</section>
+  <section id="panelSettings">
+   <label>Чувствительность мыши <input id="sensitivity" type="range" min=".5" max="3" step=".1" value="1.4"></label>
+   <label>Качество изображения <select id="quality"><option value=".65">Производительность</option><option value="1" selected>Баланс</option><option value="1.35">Высокое</option></select></label>
+   <label>Звук окружения <input id="soundToggle" type="checkbox" checked></label>
+  </section>
+ </main>
+</div>
+<div id="hud"><div class="hudbox">ПРОЙДЕНО: <b id="distance">0</b> м</div><div class="hudbox">РЕКОРД: <b id="record">0</b> м</div><div class="hudbox">ФОНАРЬ: <b id="lampState">ВКЛ</b></div></div>
+<div id="crosshair"></div><canvas id="minimap" width="132" height="132"></canvas>
+<div id="hint">WASD — движение · мышь — обзор · F — фонарь · ESC — пауза</div>
+<div id="pause"><div class="menu"><div class="brand" style="font-size:2.5rem">ПАУЗА</div><p style="color:#aaa47f;margin:18px">Комплекс продолжает слушать...</p><div class="actions"><button class="btn" id="resumeBtn">Продолжить</button><button class="btn secondary" id="exitBtn">В меню</button></div></div></div>
+<div id="toast"></div><div class="scan"></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('gameCanvas'),ctx=canvas.getContext('2d',{alpha:false}),mini=$('minimap'),mctx=mini.getContext('2d');
+const TILE=1,FOV=Math.PI/2.85,MAP_SIZE=64;
+let W=0,H=0,zBuffer=[],last=0,raf=0,locked=false,paused=true,flashlight=true;
+let map=[],player={x:2.5,y:2.5,a:0},monster={x:8.5,y:8.5,active:false,phase:0};
+let distance=0,record=Number(localStorage.getItem('r_cb_backrooms_record')||0),keys={},sensitivity=1.4,quality=1,soundOn=true;
+$('record').textContent=record;
+function randCell(x,y){let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)}
+function tile(x,y){x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=MAP_SIZE||y>=MAP_SIZE)return 1;return map[y][x]}
+function generateMap(){
+ map=Array.from({length:MAP_SIZE},(_,y)=>Array.from({length:MAP_SIZE},(_,x)=>{
+  if(x===0||y===0||x===MAP_SIZE-1||y===MAP_SIZE-1)return 1;
+  // Модульная сеть коридоров с комнатами и нишами.
+  const lx=x%8,ly=y%8,room=lx>=2&&lx<=6&&ly>=2&&ly<=6;
+  if(lx===0||ly===0)return 0;
+  if(room){const r=randCell(Math.floor(x/8),Math.floor(y/8));if(r>.80&&lx===4&&ly===4)return 2;return 0}
+  const r=randCell(x,y);return r>.67?1:0;
+ }));
+ // Гарантированный стартовый проход.
+ for(let y=1;y<8;y++)for(let x=1;x<8;x++)map[y][x]=0;
+}
+function resize(){
+ const dpr=Math.min(devicePixelRatio||1,1.5)*quality;
+ W=Math.max(320,innerWidth);H=Math.max(240,innerHeight);
+ canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);
+ ctx.setTransform(1,0,0,1,0,0);
+}
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1300)}
+function wallAt(x,y){return tile(x,y)===1}
+function move(dx,dy){
+ const r=.19;
+ if(!wallAt(player.x+dx+r,player.y)&&!wallAt(player.x+dx-r,player.y))player.x+=dx;
+ if(!wallAt(player.x,player.y+dy+r)&&!wallAt(player.x,player.y+dy-r))player.y+=dy;
+}
+function castRay(angle){
+ const rayX=Math.cos(angle),rayY=Math.sin(angle);
+ let mapX=Math.floor(player.x),mapY=Math.floor(player.y);
+ const deltaX=Math.abs(1/(rayX||1e-9)),deltaY=Math.abs(1/(rayY||1e-9));
+ const stepX=rayX<0?-1:1,stepY=rayY<0?-1:1;
+ let sideX=(rayX<0?player.x-mapX:mapX+1-player.x)*deltaX;
+ let sideY=(rayY<0?player.y-mapY:mapY+1-player.y)*deltaY;
+ let side=0,hit=0,steps=0;
+ while(!hit&&steps++<90){if(sideX<sideY){sideX+=deltaX;mapX+=stepX;side=0}else{sideY+=deltaY;mapY+=stepY;side=1}hit=tile(mapX,mapY)===1}
+ let dist=side===0?sideX-deltaX:sideY-deltaY;dist=Math.max(.001,dist*Math.cos(angle-player.a));
+ let wallX=side===0?player.y+dist*Math.sin(angle):player.x+dist*Math.cos(angle);wallX-=Math.floor(wallX);
+ return {dist,side,wallX,hit:!!hit};
+}
+function render(){
+ const w=canvas.width,h=canvas.height;
+ // Потолок и пол с мягким градиентом.
+ let g=ctx.createLinearGradient(0,0,0,h/2);g.addColorStop(0,'#17160e');g.addColorStop(1,'#39351e');ctx.fillStyle=g;ctx.fillRect(0,0,w,h/2);
+ g=ctx.createLinearGradient(0,h/2,0,h);g.addColorStop(0,'#5b5430');g.addColorStop(1,'#17160d');ctx.fillStyle=g;ctx.fillRect(0,h/2,w,h/2);
+ const cols=Math.max(160,Math.floor(w/2.2)),strip=w/cols;
+ zBuffer.length=cols;
+ for(let i=0;i<cols;i++){
+  const a=player.a-FOV/2+(i/cols)*FOV,hit=castRay(a),d=hit.dist;zBuffer[i]=d;
+  const wallH=Math.min(h*2,h/(d*.82)),top=(h-wallH)/2;
+  const shade=Math.max(.12,1-d/13)*(hit.side?.78:1);
+  const seam=(Math.floor(hit.wallX*12)%4===0)?.72:1;
+  const flicker=1+Math.sin(performance.now()/420+i*.11)*.018;
+  const v=Math.floor(174*shade*seam*flicker);
+  ctx.fillStyle=`rgb(${v},${Math.floor(v*.91)},${Math.floor(v*.56)})`;
+  ctx.fillRect(i*strip,top,strip+1,wallH);
+  // Обои: вертикальные швы и верхняя/нижняя кромка.
+  if(Math.floor(hit.wallX*8)%8===0){ctx.fillStyle=`rgba(25,22,10,${.22*shade})`;ctx.fillRect(i*strip,top,Math.max(1,strip),wallH)}
+  ctx.fillStyle=`rgba(12,11,6,${.28*shade})`;ctx.fillRect(i*strip,top,strip+1,Math.max(2,wallH*.018));
+  ctx.fillRect(i*strip,top+wallH*.985,strip+1,Math.max(2,wallH*.015));
+ }
+ // Сущность — billboard с проверкой глубины.
+ if(monster.active){
+  let dx=monster.x-player.x,dy=monster.y-player.y,dist=Math.hypot(dx,dy);
+  let ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang<-Math.PI)ang+=Math.PI*2;
+  if(Math.abs(ang)<FOV*.72){
+   const sx=(.5+ang/FOV)*w,sz=Math.min(h*.8,h/(dist*.78)),sy=h/2-sz*.48;
+   const idx=Math.max(0,Math.min(cols-1,Math.floor(sx/w*cols)));
+   if(dist<zBuffer[idx]+.2){
+    const glow=ctx.createRadialGradient(sx,sy+sz*.48,2,sx,sy+sz*.48,sz*.58);
+    glow.addColorStop(0,'rgba(255,35,20,.42)');glow.addColorStop(1,'rgba(120,0,0,0)');
+    ctx.fillStyle=glow;ctx.fillRect(sx-sz*.65,sy-sz*.1,sz*1.3,sz*1.2);
+    ctx.fillStyle='#090706';ctx.beginPath();ctx.ellipse(sx,sy+sz*.45,sz*.22,sz*.48,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e8d9b0';ctx.fillRect(sx-sz*.11,sy+sz*.28,sz*.055,sz*.035);ctx.fillRect(sx+sz*.055,sy+sz*.28,sz*.055,sz*.035);
+   }
+  }
+ }
+ // Свет фонаря: затемнение по краям и тёплый центральный конус.
+ const vignette=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.12,w/2,h/2,Math.max(w,h)*.72);
+ vignette.addColorStop(0,flashlight?'rgba(0,0,0,0)':'rgba(0,0,0,.42)');vignette.addColorStop(1,'rgba(0,0,0,.82)');
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+ if(flashlight){const beam=ctx.createRadialGradient(w/2,h*.52,10,w/2,h*.52,Math.min(w,h)*.48);beam.addColorStop(0,'rgba(255,244,190,.12)');beam.addColorStop(1,'rgba(255,244,190,0)');ctx.fillStyle=beam;ctx.fillRect(0,0,w,h)}
+ // Небольшой эффект зерна.
+ ctx.fillStyle='rgba(230,220,170,.025)';for(let n=0;n<90;n++){let x=Math.random()*w,y=Math.random()*h;ctx.fillRect(x,y,1,1)}
+ drawMinimap();
+}
+function drawMinimap(){
+ const s=mini.width/17,px=mini.width/2,py=mini.height/2;
+ mctx.fillStyle='#080805';mctx.fillRect(0,0,mini.width,mini.height);
+ for(let yy=-8;yy<=8;yy++)for(let xx=-8;xx<=8;xx++){
+  const t=tile(player.x+xx,player.y+yy);if(t){mctx.fillStyle=t===1?'#77704a':'#51482a';mctx.fillRect(px+xx*s,py+yy*s,s-1,s-1)}
+ }
+ mctx.fillStyle='#e8e1a8';mctx.beginPath();mctx.arc(px,py,3.5,0,Math.PI*2);mctx.fill();
+ if(monster.active){let dx=(monster.x-player.x)*s,dy=(monster.y-player.y)*s;if(Math.abs(dx)<mini.width/2&&Math.abs(dy)<mini.height/2){mctx.fillStyle='#f33';mctx.beginPath();mctx.arc(px+dx,py+dy,3,0,Math.PI*2);mctx.fill()}}
+}
+function update(dt){
+ const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ const speed=(keys.ShiftLeft||keys.ShiftRight?3.6:2.35)*dt;
+ if(forward||strafe){let dx=Math.cos(player.a)*forward-Math.sin(player.a)*strafe,dy=Math.sin(player.a)*forward+Math.cos(player.a)*strafe;let l=Math.hypot(dx,dy);move(dx/l*speed,dy/l*speed);distance+=speed*1.8;$('distance').textContent=Math.floor(distance)}
+ if(distance>95&&!monster.active){monster.active=true;monster.x=player.x+8;monster.y=player.y+8;toast('ВНИМАНИЕ: ОБНАРУЖЕНО ДВИЖЕНИЕ')}
+ if(monster.active){
+  let dx=player.x-monster.x,dy=player.y-monster.y,len=Math.hypot(dx,dy)||1;
+  const ms=.78*dt;let nx=monster.x+dx/len*ms,ny=monster.y+dy/len*ms;
+  if(!wallAt(nx,monster.y))monster.x=nx;if(!wallAt(monster.x,ny))monster.y=ny;
+  if(len<.42){gameOver()}
+ }
+}
+function frame(t){if(paused)return;let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);render();raf=requestAnimationFrame(frame)}
+function start(){
+ generateMap();player={x:2.5,y:2.5,a:0};monster={x:10.5,y:10.5,active:false};distance=0;flashlight=true;paused=false;keys={};
+ $('overlay').style.display='none';$('pause').style.display='none';$('hud').style.display='flex';$('crosshair').style.display='block';$('minimap').style.display='block';$('hint').style.display='block';$('lampState').textContent='ВКЛ';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+ canvas.requestPointerLock?.();
+}
+function stopToMenu(){paused=true;document.exitPointerLock?.();$('overlay').style.display='grid';$('pause').style.display='none';$('hud').style.display='none';$('crosshair').style.display='none';$('minimap').style.display='none';$('hint').style.display='none';cancelAnimationFrame(raf)}
+function gameOver(){
+ paused=true;document.exitPointerLock?.();record=Math.max(record,Math.floor(distance));localStorage.setItem('r_cb_backrooms_record',record);$('record').textContent=record;
+ $('pause').style.display='grid';$('pause').querySelector('.brand').textContent='ТЫ ПОЙМАН';$('pause').querySelector('p').textContent='Дистанция: '+Math.floor(distance)+' м · Рекорд: '+record+' м';$('resumeBtn').textContent='Заново';toast('СИГНАЛ ПОТЕРЯН');
+}
+function resume(){if($('resumeBtn').textContent==='Заново'){start();return}paused=false;$('pause').style.display='none';last=performance.now();raf=requestAnimationFrame(frame);canvas.requestPointerLock?.()}
+$('startBtn').onclick=start;$('resumeBtn').onclick=resume;$('exitBtn').onclick=stopToMenu;
+$('helpBtn').onclick=()=>{$('panelHelp').style.display=$('panelHelp').style.display==='block'?'none':'block';$('panelSettings').style.display='none'};
+$('settingsBtn').onclick=()=>{$('panelSettings').style.display=$('panelSettings').style.display==='block'?'none':'block';$('panelHelp').style.display='none'};
+$('sensitivity').oninput=e=>sensitivity=Number(e.target.value);
+$('quality').onchange=e=>{quality=Number(e.target.value);resize()};
+$('soundToggle').onchange=e=>soundOn=e.target.checked;
+document.addEventListener('keydown',e=>{
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+ keys[e.code]=true;
+ if(e.code==='KeyF'&&!paused){flashlight=!flashlight;$('lampState').textContent=flashlight?'ВКЛ':'ВЫКЛ'}
+ if(e.code==='Escape'&&!paused){paused=true;cancelAnimationFrame(raf);$('pause').style.display='grid';document.exitPointerLock?.()}
+});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+document.addEventListener('mousemove',e=>{if(!paused&&document.pointerLockElement===canvas)player.a+=e.movementX*.0022*sensitivity});
+canvas.addEventListener('click',()=>{if(!paused)canvas.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas});
+window.addEventListener('blur',()=>{keys={}});
+window.addEventListener('resize',resize);resize();
+})();
+</script>
+</body></html>
