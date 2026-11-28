@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070914">
+<title>RCBaing VPN NEON ULTRA 2.0</title>
+<style>
+:root{--bg:#070914;--panel:#10172a;--panel2:#0b1221;--line:#253451;--cyan:#00e5ff;--blue:#477bff;--violet:#a855f7;--green:#42e6a4;--red:#ff6685;--text:#eff7ff;--muted:#91a0b7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#103650 0,transparent 34%),radial-gradient(ellipse at 92% 10%,#30144a 0,transparent 31%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}.wrap{max-width:1220px;margin:auto;padding:25px 20px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:49px;height:49px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),#6657ff);color:#06101b;font-size:26px;font-weight:1000;box-shadow:0 0 30px #00dfff66}.brand h1{font-size:19px;letter-spacing:1.6px;margin:0}.brand small{font-size:10px;letter-spacing:3px;color:var(--cyan);font-weight:900}.top{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:11px}.top b{color:var(--cyan)}
+.heroBanner{border:1px solid #24415b;border-radius:19px;padding:19px 22px;margin-bottom:18px;background:linear-gradient(110deg,#0c2638dd,#17102bdd);display:flex;justify-content:space-between;align-items:center;gap:15px}.heroBanner h2{margin:3px 0;font-size:21px}.heroBanner p{margin:0;color:var(--muted);font-size:12px}.tag{color:var(--cyan);font-size:10px;letter-spacing:2px;font-weight:900}.version{border:1px solid #31516b;border-radius:12px;padding:10px 13px;color:var(--cyan);font-weight:900;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.card{background:linear-gradient(145deg,#111b2ddd,#0a1120f2);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 16px 55px #0005}.head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.head h3{margin:3px 0 0;font-size:16px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:900}.body{padding:18px}.connect{text-align:center;padding:12px 0 17px}.orb{width:145px;height:145px;border-radius:50%;margin:0 auto 15px;display:grid;place-items:center;background:radial-gradient(circle,#11243b 52%,transparent 54%);border:1px solid #1b526c;box-shadow:0 0 0 9px #00dfff09,0 0 40px #00dfff22;position:relative}.orb:before{content:"";position:absolute;inset:-9px;border:1px solid #00dfff55;border-radius:50%;animation:pulse 3s infinite}@keyframes pulse{50%{transform:scale(1.07);opacity:.2}}.power{width:78px;height:78px;border:0;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#06101b;font-size:31px;box-shadow:0 0 30px #00dfff66}.connect h2{font-size:20px;margin:0}.connect p{color:var(--muted);font-size:12px;margin:5px 0}.notice{border:1px solid #69532b;background:#241e13;color:#dfc99e;padding:12px;border-radius:12px;font-size:11px;margin-top:12px}.notice b{color:#ffe0a0}
+.steps{display:grid;gap:9px}.step{display:flex;gap:11px;padding:12px;background:#0a1423;border:1px solid var(--line);border-radius:12px}.num{width:25px;height:25px;border-radius:8px;background:#103248;color:var(--cyan);display:grid;place-items:center;font-weight:900;flex:none}.step strong{display:block;font-size:12px}.step small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#b9c9dd;font-weight:700}.field input,.field textarea{width:100%;background:#080f1c;border:1px solid #273851;border-radius:9px;padding:11px;color:var(--text);outline:none}.field input:focus,.field textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #00dfff12}.field textarea{min-height:76px;resize:vertical;font-family:Consolas,monospace;font-size:12px}.hint{font-size:10px;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.primary{border:0;background:linear-gradient(100deg,#00cde9,#526bff);color:#06101b;font-weight:900;padding:11px 15px;border-radius:10px;box-shadow:0 6px 22px #00dfff22}.secondary{border:1px solid #2a405d;background:#101d30;color:#c5d8ed;padding:10px 13px;border-radius:10px;font-size:11px}.danger{border-color:#663247;color:#ff9ab0}.profilebox{margin-top:13px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#091321;display:flex;justify-content:space-between;gap:10px;align-items:center}.profilebox small{color:var(--muted)}.badge{font-size:10px;color:var(--muted);letter-spacing:1px}.serverTools{display:flex;gap:8px;padding:14px 16px}.search{flex:1;min-width:0;background:#080f1c;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);outline:none}.serverList{padding:0 13px 14px;display:grid;gap:7px;max-height:350px;overflow:auto}.server{display:flex;align-items:center;gap:10px;padding:10px;background:#0a1422;border:1px solid transparent;border-radius:11px}.server.active{border-color:#00cfe8;background:#06304455}.flag{font-size:25px;width:33px}.serverInfo{flex:1;min-width:0}.serverInfo b{display:block;font-size:12px}.serverInfo small{color:var(--muted);font-size:10px}.ping{color:var(--green);font-size:10px}.pick{border:1px solid #29415e;background:#142238;border-radius:8px;padding:7px 9px;color:#cdeaff;font-size:10px}.fineprint{font-size:10px;color:var(--muted);padding:0 17px 16px}.footer{text-align:center;color:#62738c;font-size:10px;margin-top:19px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#14263a;border:1px solid #28617b;border-radius:11px;padding:11px 16px;transition:.2s;pointer-events:none;z-index:10;box-shadow:0 12px 35px #0008}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:15px 11px 35px}.top{font-size:9px}.heroBanner{padding:15px}.heroBanner h2{font-size:17px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.body{padding:14px}.head{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><div class="logo">R</div><div><h1>RCBAING VPN</h1><small>NEON ULTRA 2.0</small></div></div><div class="top">BUILD <b>2.0.0</b> &nbsp; • &nbsp; WIREGUARD READY</div></header>
+<div class="heroBanner"><div><div class="tag">NEXT GENERATION PRIVACY</div><h2>Твоя сеть. Твои правила.</h2><p>Неоновая панель управления WireGuard-конфигурациями.</p></div><div class="version">NEON / 03</div></div>
+<div class="grid">
+<section class="card">
+ <div class="head"><div><div class="eyebrow">CONNECTION CENTER</div><h3>Состояние подключения</h3></div><span class="badge" id="statusBadge">NOT CONNECTED</span></div>
+ <div class="body">
+  <div class="connect"><div class="orb" id="orb"><button class="power" id="connectBtn" title="Проверить готовность">⏻</button></div><h2 id="state">Ожидание конфигурации</h2><p id="stateText">Импортируй или создай профиль WireGuard</p></div>
+  <div class="profilebox"><div><b id="activeName">Профиль не выбран</b><br><small id="activeLocation">Сначала настрой сервер</small></div><span class="badge" id="profileBadge">EMPTY</span></div>
+  <div class="notice"><b>Важно:</b> HTML не может сам включить системный VPN-туннель. После подготовки профиля импортируй его в установленное приложение WireGuard и подключись там. Нужен действующий сервер и выданные им ключи.</div>
+ </div>
+</section>
+<section class="card">
+ <div class="head"><div><div class="eyebrow">QUICK START</div><h3>Запуск за 3 шага</h3></div><span class="eyebrow">GUIDE</span></div>
+ <div class="body"><div class="steps">
+  <div class="step"><span class="num">1</span><div><strong>Получи доступ к VPN-серверу</strong><small>У VPN-провайдера или администратора запроси WireGuard-файл .conf либо параметры и ключи.</small></div></div>
+  <div class="step"><span class="num">2</span><div><strong>Импортируй конфигурацию</strong><small>Загрузи готовый .conf ниже или заполни мастер вручную по данным сервера.</small></div></div>
+  <div class="step"><span class="num">3</span><div><strong>Подключись в WireGuard</strong><small>Открой WireGuard для Windows → Import tunnel(s) from file → Activate.</small></div></div>
+ </div><div class="actions"><button class="secondary" id="openGuide">Показать инструкцию</button><button class="secondary" id="wireguardSite">Сайт WireGuard</button></div></div>
+</section>
+<section class="card">
+ <div class="head"><div><div class="eyebrow">PROFILE BUILDER</div><h3>Мастер конфигурации</h3></div><span class="eyebrow">01 / SETUP</span></div>
+ <div class="body">
+  <p style="color:var(--muted);font-size:11px;margin-top:0">Заполняй только значениями, которые выдал твой VPN-сервер. Придуманные значения не создадут рабочее подключение.</p>
+  <div class="formgrid">
+   <div class="field"><label>Название профиля</label><input id="profileName" placeholder="My VPN" value="RCBaing VPN"></div>
+   <div class="field"><label>Локация</label><input id="location" placeholder="Например, Frankfurt"></div>
+   <div class="field full"><label>PrivateKey (секретный ключ клиента)</label><input id="privateKey" type="password" autocomplete="off" placeholder="Вставь ключ, выданный сервером"><span class="hint">Не отправляй этот ключ посторонним. Не используй демонстрационные ключи.</span></div>
+   <div class="field"><label>Address</label><input id="address" placeholder="Например, 10.0.0.2/32"></div>
+   <div class="field"><label>DNS</label><input id="dns" placeholder="Например, 1.1.1.1"></div>
+   <div class="field full"><label>Peer PublicKey (публичный ключ сервера)</label><input id="publicKey" placeholder="Публичный ключ сервера"></div>
+   <div class="field"><label>Endpoint</label><input id="endpoint" placeholder="vpn.example.com:51820"></div>
+   <div class="field"><label>AllowedIPs</label><input id="allowedIPs" value="0.0.0.0/0, ::/0"></div>
+   <div class="field"><label>PersistentKeepalive</label><input id="keepalive" value="25"></div>
+   <div class="field"><label>MTU (необязательно)</label><input id="mtu" placeholder="1420"></div>
+  </div>
+  <div class="actions"><button class="primary" id="generate">СОЗДАТЬ .CONF</button><button class="secondary" id="clearForm">Очистить поля</button></div>
+  <div class="profilebox"><div><b id="buildStatus">Конфигурация ещё не создана</b><br><small id="buildHint">Заполни обязательные поля</small></div><span class="badge" id="buildBadge">WAITING</span></div>
+ </div>
+</section>
+<section class="card">
+ <div class="head"><div><div class="eyebrow">IMPORT / EXPORT</div><h3>Готовый WireGuard-файл</h3></div><span class="eyebrow">02 / FILE</span></div>
+ <div class="body">
+  <div class="field"><label>Импорт .conf</label><input type="file" id="importFile" accept=".conf,.txt"></div>
+  <p class="hint">Файл проверяется локально в браузере. Секретные ключи не сохраняются в приложении и не отправляются в сеть.</p>
+  <div class="actions"><button class="secondary" id="downloadImported" disabled>Скачать импортированный файл</button><button class="secondary" id="forget">Забыть профиль</button></div>
+  <div class="notice" style="margin-top:15px">Файл .conf содержит секретный PrivateKey. Храни его безопасно и не публикуй.</div>
+ </div>
+</section>
+</div>
+<section class="card" style="margin-top:17px">
+ <div class="head"><div><div class="eyebrow">SERVER DIRECTORY</div><h3>Стандартные локации</h3></div><span class="eyebrow" id="serverCount">12 LOCATIONS</span></div>
+ <div class="serverTools"><input class="search" id="search" placeholder="⌕ Поиск страны или города"><button class="secondary" id="allServers">Все</button></div>
+ <div class="serverList" id="servers"></div>
+ <div class="fineprint">Это каталог примеров локаций, а не список проверенных действующих узлов RCBaing. Пинг указан условно. Для подключения нужны реальные серверные данные от провайдера.</div>
+</section>
+<div class="footer">RCBAING VPN NEON ULTRA 2.0 • WINDOWS 10 / 11 • WEB CONFIGURATION PANEL</div>
+</div><div class="toast" id="toast"></div>
+<script>
+const locations=[
+['de','🇩🇪','Germany','Frankfurt',42],['nl','🇳🇱','Netherlands','Amsterdam',38],['pl','🇵🇱','Poland','Warsaw',31],
+['lt','🇱🇹','Lithuania','Vilnius',24],['us','🇺🇸','United States','New York',112],['gb','🇬🇧','United Kingdom','London',55],
+['fr','🇫🇷','France','Paris',49],['sg','🇸🇬','Singapore','Singapore',178],['fi','🇫🇮','Finland','Helsinki',29],
+['se','🇸🇪','Sweden','Stockholm',35],['jp','🇯🇵','Japan','Tokyo',205],['ca','🇨🇦','Canada','Toronto',125]
+];
+let selected='de',importedText='',generatedText='';
+const $=id=>document.getElementById(id);
+function notify(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
+function current(){return locations.find(x=>x[0]===selected)}
+function selectLocation(id){selected=id;let s=current();$('activeLocation').textContent=s[2]+' — '+s[3]+' (локация выбрана, но сервер не подтверждён)';$('activeName').textContent=$('profileName').value||'RCBaing VPN';renderServers();notify('Выбрана локация: '+s[3])}
+function renderServers(){let q=$('search').value.toLowerCase();let rows=locations.filter(s=>(s[2]+' '+s[3]).toLowerCase().includes(q));$('serverCount').textContent=String(rows.length).padStart(2,'0')+' LOCATIONS';$('servers').innerHTML=rows.map(s=>`<div class="server ${s[0]===selected?'active':''}"><span class="flag">${s[1]}</span><div class="serverInfo"><b>${s[2]}</b><small>${s[3]} · Standard location</small></div><span class="ping">${s[4]} ms*</span><button class="pick" data-id="${s[0]}">${s[0]===selected?'ВЫБРАНА':'ВЫБРАТЬ'}</button></div>`).join('');document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>selectLocation(b.dataset.id))}
+function download(name,text){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function cleanName(s){return (s||'RCBaing-VPN').replace(/[^a-z0-9_-]/gi,'_').slice(0,40)||'RCBaing-VPN'}
+function validateConf(t){return /^\s*\[Interface\]/m.test(t)&&/^\s*\[Peer\]/m.test(t)&&/^\s*PrivateKey\s*=/m.test(t)&&/^\s*PublicKey\s*=/m.test(t)&&/^\s*Endpoint\s*=/m.test(t)}
+$('search').oninput=renderServers;$('allServers').onclick=()=>{$('search').value='';renderServers()};
+$('generate').onclick=()=>{
+ const v=id=>$(id).value.trim();
+ const required=['privateKey','address','publicKey','endpoint'];
+ for(const id of required)if(!v(id)){notify('Заполни обязательное поле: '+({privateKey:'PrivateKey',address:'Address',publicKey:'Peer PublicKey',endpoint:'Endpoint'}[id]));$(id).focus();return}
+ if(!/^[A-Za-z0-9+/]{40,48}={0,2}$/.test(v('privateKey'))||!/^[A-Za-z0-9+/]{40,48}={0,2}$/.test(v('publicKey'))){notify('Проверь формат ключей WireGuard (Base64)');return}
+ if(!/^[^\s:]+:\d{1,5}$/.test(v('endpoint'))){notify('Endpoint должен выглядеть как host:port');return}
+ let text='[Interface]\nPrivateKey = '+v('privateKey')+'\nAddress = '+v('address')+(v('dns')?'\nDNS = '+v('dns'):'')+(v('mtu')?'\nMTU = '+v('mtu'):'')+'\n\n[Peer]\nPublicKey = '+v('publicKey')+'\nEndpoint = '+v('endpoint')+'\nAllowedIPs = '+(v('allowedIPs')||'0.0.0.0/0, ::/0')+(v('keepalive')?'\nPersistentKeepalive = '+v('keepalive'):'')+'\n';
+ generatedText=text;$('buildStatus').textContent='Конфигурация сформирована';$('buildHint').textContent='Проверь параметры с администратором VPN-сервера';$('buildBadge').textContent='READY';$('buildBadge').style.color='var(--green)';
+ download(cleanName(v('profileName'))+'.conf',text);$('activeName').textContent=v('profileName')||'RCBaing VPN';$('activeLocation').textContent=v('location')||current()[2]+' — '+current()[3];$('profileBadge').textContent='CREATED';$('profileBadge').style.color='var(--green)';notify('Файл .conf создан и скачан');
+};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>100000){notify('Файл слишком большой');return}let t=await f.text();if(!validateConf(t)){notify('Не найден корректный набор [Interface] и [Peer]');return}importedText=t;$('activeName').textContent=f.name;$('activeLocation').textContent='WireGuard-конфигурация импортирована';$('profileBadge').textContent='IMPORTED';$('profileBadge').style.color='var(--green)';$('downloadImported').disabled=false;$('statusBadge').textContent='PROFILE READY';$('buildStatus').textContent='Импортирован файл '+f.name;$('buildHint').textContent='Импортируй этот файл в WireGuard для Windows';$('buildBadge').textContent='IMPORTED';notify('Файл проверен локально. Ключи не показаны.')};
+$('downloadImported').onclick=()=>{if(importedText)download('RCBaing-imported.conf',importedText)};
+$('forget').onclick=()=>{importedText='';generatedText='';$('importFile').value='';$('downloadImported').disabled=true;$('activeName').textContent='Профиль не выбран';$('activeLocation').textContent='Сначала настрой сервер';$('profileBadge').textContent='EMPTY';$('profileBadge').style.color='var(--muted)';$('statusBadge').textContent='NOT CONNECTED';notify('Профиль удалён из текущей сессии')};
+$('clearForm').onclick=()=>{['profileName','location','privateKey','address','dns','publicKey','endpoint','allowedIPs','keepalive','mtu'].forEach(id=>$(id).value=id==='profileName'?'RCBaing VPN':id==='allowedIPs'?'0.0.0.0/0, ::/0':id==='keepalive'?'25':'');notify('Поля очищены')};
+$('connectBtn').onclick=()=>notify(importedText||generatedText?'Открой WireGuard для Windows и активируй импортированный туннель.':'Сначала импортируй .conf или создай профиль с данными сервера.');
+$('openGuide').onclick=()=>alert('1. Получи готовый WireGuard .conf у VPN-провайдера или администратора своего сервера.\\n2. Открой WireGuard для Windows.\\n3. Нажми Import tunnel(s) from file.\\n4. Выбери файл .conf и нажми Activate.\\n\\nБез действующего сервера и выданных ключей подключение невозможно.');
+$('wireguardSite').onclick=()=>window.open('https://www.wireguard.com/install/','_blank','noopener');
+renderServers();
+</script>
+</body></html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RCBaing VERITY 3D</title>
+<style>
+:root{--acid:#b8ff73;--red:#ff5360;--glass:rgba(5,10,9,.82);--line:rgba(184,255,115,.28)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030605;color:#e8eee7;font-family:Inter,system-ui,Arial,sans-serif}canvas{display:block}
+#scene{position:fixed;inset:0}.shade{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 24%,rgba(0,0,0,.55) 74%,rgba(0,0,0,.9))}.grain{position:fixed;inset:0;z-index:3;opacity:.045;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E")}
+#menu,#modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 72% 25%,#17281c 0,transparent 42%),linear-gradient(130deg,rgba(2,6,5,.97),rgba(4,10,8,.9))}
+.panel{width:min(610px,92vw);max-height:92vh;overflow:auto;padding:clamp(22px,4vw,38px);border:1px solid var(--line);border-radius:14px;background:rgba(4,9,7,.91);box-shadow:0 30px 100px #000}
+.brand{font-size:10px;letter-spacing:.35em;color:var(--acid);font-weight:900}.eyebrow{color:#829286;font-size:10px;letter-spacing:.22em;margin-top:7px}
+h1{font-size:clamp(44px,9vw,78px);line-height:.82;letter-spacing:-.075em;margin:20px 0 15px;text-transform:uppercase}h1 span{color:var(--acid)}h2{font-size:34px;letter-spacing:-.04em;margin:12px 0}
+p{font-size:13px;line-height:1.7;color:#aab7ac}.alert{padding:12px 14px;margin:18px 0;border-left:2px solid var(--red);background:#ff53600c;color:#c3cec4;font-size:11px;line-height:1.6}
+.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:7px;background:#111c15;color:#e8f0e6;padding:12px 15px;font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}button.primary{background:var(--acid);color:#071006;border-color:var(--acid)}button:disabled{opacity:.35;cursor:not-allowed}button:hover{filter:brightness(1.15)}
+.gridhelp{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:17px}.gridhelp div{padding:9px 10px;border:1px solid #ffffff12;border-radius:6px;color:#93a197;font-size:10px}.gridhelp b{color:#eaf3e8}
+#hud{position:fixed;inset:0;z-index:5;display:none;pointer-events:none}.top{position:absolute;top:15px;left:16px;display:flex;gap:7px;flex-wrap:wrap}.tag{padding:8px 10px;background:var(--glass);border:1px solid #ffffff19;border-radius:6px;font-size:9px;letter-spacing:.14em}.tag b{color:var(--acid)}
+#stats{position:absolute;left:16px;bottom:17px;width:190px;display:grid;gap:6px}.stat{padding:7px 9px;background:var(--glass);border:1px solid #ffffff17;border-radius:6px}.statline{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.13em;color:#b4c0b5;margin-bottom:5px}.track{height:5px;background:#1a2420;border-radius:9px;overflow:hidden}.fill{height:100%;width:100%;background:var(--acid);transition:width .15s}.fill.red{background:var(--red)}.fill.blue{background:#75caff}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;opacity:.85}#cross:before,#cross:after{content:"";position:absolute;background:#eaf2e8;box-shadow:0 0 4px #000}#cross:before{width:2px;height:14px;left:7px;top:1px}#cross:after{height:2px;width:14px;top:7px;left:1px}
+#objective{position:absolute;top:75px;left:50%;transform:translateX(-50%);padding:8px 13px;background:#030907bd;border:1px solid #ffffff18;border-radius:6px;font-size:10px;letter-spacing:.12em;white-space:nowrap;text-align:center}
+#prompt{position:absolute;bottom:83px;left:50%;transform:translateX(-50%);padding:7px 12px;background:#030907d9;border-radius:5px;font-size:10px;color:#d6e1d5;white-space:nowrap}
+#toast{position:absolute;top:112px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--acid);letter-spacing:.14em;text-shadow:0 2px 8px #000;text-align:center}
+#danger{position:absolute;inset:0;border:0 solid rgba(255,25,35,0);transition:border .15s}
+#items{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px;pointer-events:auto}.item{width:42px;height:42px;background:#030907d9;border:1px solid #66736a;border-radius:6px;display:grid;place-items:center;font-size:18px;position:relative}.item small{position:absolute;top:3px;left:5px;font-size:8px;color:#b8c6b9}.item.active{border:2px solid var(--acid);box-shadow:0 0 14px #b8ff7333}
+#minimap{position:absolute;right:15px;top:15px;width:120px;height:120px;background:#030907bd;border:1px solid #ffffff2b;border-radius:7px;opacity:.85}
+#mobile{display:none;position:fixed;inset:0;z-index:7;pointer-events:none}.pad{position:absolute;bottom:22px;left:13px;display:grid;grid-template-columns:40px 40px 40px;grid-template-rows:40px 40px 40px;gap:4px;pointer-events:auto}.pad button,.mobright button{padding:0;background:#07100dcc;border-color:#b8ff7366;font-size:15px;touch-action:none}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.mobright{position:absolute;right:12px;bottom:23px;display:grid;grid-template-columns:52px 52px;gap:6px;pointer-events:auto}.mobright button{height:43px;font-size:8px}
+@media(max-width:700px){.top{top:8px;left:8px;right:135px;gap:4px}.tag{font-size:8px;padding:6px}.stats{left:8px;bottom:82px;width:140px}.stat{padding:5px}.statline{font-size:8px}.item{width:35px;height:35px;font-size:15px}#items{bottom:8px;gap:3px}#objective{top:58px;font-size:8px}#prompt{bottom:56px;font-size:8px}.panel{padding:22px}.gridhelp{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="scene"></div><div class="shade"></div><div class="grain"></div>
+<div id="menu"><div class="panel">
+ <div class="brand">RCBAING INTERACTIVE / EXPERIMENT 07</div><div class="eyebrow">VOXEL SURVIVAL HORROR · ADAPTIVE ENTITY AI</div>
+ <h1>VERITY<br><span>3D</span></h1>
+ <p>Ты вошёл в заброшенный исследовательский сектор. Найди три фрагмента сигнала, открой шлюз и выберись. Существо анализирует твои привычки: бег, свет, шум и укрытия. Чем чаще повторяешь тактику, тем быстрее оно учится.</p>
+ <div class="alert">⚠ НЕИЗВЕСТНАЯ ФОРМА ЖИЗНИ ОБНАРУЖЕНА. Не смотри на неё слишком долго. Не шуми без причины. И проверяй стены — некоторые из них ненастоящие.</div>
+ <div class="buttons"><button class="primary" id="newGame">Начать игру</button><button id="continueGame">Продолжить</button></div>
+ <div class="gridhelp"><div><b>W A S D</b> — движение</div><div><b>Мышь</b> — осмотр</div><div><b>Shift</b> — бег</div><div><b>Ctrl</b> — присесть</div><div><b>E</b> — взаимодействие</div><div><b>F</b> — фонарь</div><div><b>ЛКМ</b> — толкнуть / ударить</div><div><b>Esc</b> — пауза</div></div>
+</div></div>
+<div id="modal"><div class="panel" style="width:min(430px,90vw);text-align:center"><div class="brand" id="modalBrand">ПЕРЕДЫШКА</div><h2 id="modalTitle">ПАУЗА</h2><p id="modalText">Существо всё ещё рядом.</p><div class="buttons" style="justify-content:center"><button class="primary" id="resume">Продолжить</button><button id="restart">Заново</button><button id="toMenu">В меню</button></div></div></div>
+<div id="hud">
+ <div class="top"><div class="tag">SECTOR <b>07-A</b></div><div class="tag">FRAGMENTS <b id="fragCount">0 / 3</b></div><div class="tag">SIGNAL <b id="signal">WEAK</b></div></div>
+ <canvas id="minimap" width="120" height="120"></canvas>
+ <div id="stats">
+  <div class="stat"><div class="statline"><span>♥ VITALITY</span><span id="hpN">100</span></div><div class="track"><div class="fill red" id="hp"></div></div></div>
+  <div class="stat"><div class="statline"><span>◉ SANITY</span><span id="sanN">100</span></div><div class="track"><div class="fill blue" id="san"></div></div></div>
+  <div class="stat"><div class="statline"><span>▰ BATTERY</span><span id="batN">100</span></div><div class="track"><div class="fill" id="bat"></div></div></div>
+  <div class="stat"><div class="statline"><span>⌁ STAMINA</span><span id="staN">100</span></div><div class="track"><div class="fill" id="sta"></div></div></div>
+ </div>
+ <div id="cross"></div><div id="objective">НАЙДИ 3 ФРАГМЕНТА СИГНАЛА</div><div id="prompt">WASD — двигаться · E — взаимодействовать</div><div id="toast"></div><div id="danger"></div>
+ <div id="items"><div class="item active" data-slot="0"><small>1</small>🔦</div><div class="item" data-slot="1"><small>2</small>🧪</div><div class="item" data-slot="2"><small>3</small>🗝️</div><div class="item" data-slot="3"><small>4</small>📡</div></div>
+</div>
+<div id="mobile"><div class="pad"><button class="up" data-key="KeyW">▲</button><button class="left" data-key="KeyA">◀</button><button class="down" data-key="KeyS">▼</button><button class="right" data-key="KeyD">▶</button></div><div class="mobright"><button data-act="run">БЕГ</button><button data-act="use">E / USE</button><button data-act="lamp">СВЕТ</button><button data-act="crouch">СТЕЛС</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a18);scene.fog=new THREE.FogExp2(0x111a18,.035);
+const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,90);camera.rotation.order='YXZ';
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('scene').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x829b8d,0x111411,.46));
+const ambient=new THREE.AmbientLight(0x26362d,.34);scene.add(ambient);
+const playerLight=new THREE.SpotLight(0xd8f4ce,0,18,Math.PI/7,.55,1.4);camera.add(playerLight);playerLight.position.set(0,0,0);playerLight.target.position.set(0,0,-1);camera.add(playerLight.target);scene.add(camera);
+const materials={
+ floor:new THREE.MeshStandardMaterial({color:0x303a35,roughness:1}),wall:new THREE.MeshStandardMaterial({color:0x4a554e,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x222b26,roughness:1}),tile:new THREE.MeshStandardMaterial({color:0x59665d,roughness:1}),rust:new THREE.MeshStandardMaterial({color:0x67483a,roughness:1}),glow:new THREE.MeshBasicMaterial({color:0x9bff7a}),red:new THREE.MeshBasicMaterial({color:0xff253d}),black:new THREE.MeshStandardMaterial({color:0x080b0a}),white:new THREE.MeshBasicMaterial({color:0xd9e5d8})
+};
+const box=new THREE.BoxGeometry(1,1,1),worldMeshes=[],solid=[],interactables=[],mapGrid=[];
+const CELL=3, W=25, H=25, map=Array.from({length:H},()=>Array(W).fill(1));
+const key=(x,z)=>`${x},${z}`;
+function carve(x,z){if(x>0&&z>0&&x<W-1&&z<H-1)map[z][x]=0}
+function carveMaze(){let stack=[[1,1]];carve(1,1);while(stack.length){let [x,z]=stack[stack.length-1],dirs=[[0,-2],[2,0],[0,2],[-2,0]].sort(()=>Math.random()-.5),next=null;for(const [dx,dz] of dirs){if(x+dx>0&&x+dx<W-1&&z+dz>0&&z+dz<H-1&&map[z+dz][x+dx]===1){next=[x+dx,z+dz,dx,dz];break}}if(next){let [nx,nz,dx,dz]=next;carve(x+dx/2,z+dz/2);carve(nx,nz);stack.push([nx,nz])}else stack.pop()}}
+carveMaze();
+// Widen occasional junctions and create small side alcoves
+for(let z=2;z<H-2;z+=4)for(let x=2;x<W-2;x+=4)if(map[z][x]===0){if(Math.random()<.45){carve(x+1,z);carve(x,z+1)}}
+const start={x:1,z:1},exit={x:23,z:23};carve(exit.x,exit.z);
+function worldPos(x,z){return new THREE.Vector3((x-12)*CELL,0,(z-12)*CELL)}
+function cube(x,y,z,mat,scale=[CELL,3,CELL],solidFlag=false){const m=new THREE.Mesh(box,mat);m.position.set(x,y,z);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;scene.add(m);worldMeshes.push(m);if(solidFlag)solid.push(m);return m}
+const wallHeight=3.2;
+for(let z=0;z<H;z++)for(let x=0;x<W;x++){const p=worldPos(x,z);cube(p.x,-.5,p.z,materials.floor,[CELL,.5,CELL]);if(map[z][x]===1){cube(p.x,wallHeight/2-.25,p.z,materials.wall,[CELL,wallHeight,CELL],true);if(Math.random()<.08){const lamp=new THREE.PointLight(0x9bbf9b,.25,7);lamp.position.set(p.x,2.5,p.z);scene.add(lamp)}}else{if(Math.random()<.06){const pillar=cube(p.x,1.5,p.z,materials.dark,[.3,3,.3],true)}if(Math.random()<.035){const crate=cube(p.x,.55,p.z,materials.rust,[1.2,1.1,1.2],true)}}}
+function addDoor(x,z){const p=worldPos(x,z);let m=cube(p.x,1.45,p.z,materials.rust,[2.7,2.9,.25],true);m.userData={kind:'door',open:false};interactables.push(m);return m}
+const doors=[];for(let z=2;z<H-2;z++)for(let x=2;x<W-2;x++)if(map[z][x]===0&&Math.random()<.018){let around=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dz])=>map[z+dz]?.[x+dx]===1);if(around.length)doors.push(addDoor(x+around[0][0]*.47,z+around[0][1]*.47))}
+function pointAt(x,z,y=0){const p=worldPos(x,z);p.y=y;return p}
+function prop(x,z,type){const p=pointAt(x,z,.6);const m=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),type==='fragment'?materials.glow:type==='key'?materials.red:materials.tile);m.position.copy(p);m.castShadow=true;scene.add(m);m.userData={kind:type,baseY:p.y};interactables.push(m);return m}
+const fragments=[prop(5,3,'fragment'),prop(19,7,'fragment'),prop(7,21,'fragment')];
+const keyProp=prop(20,19,'key');const medkits=[prop(4,15,'med'),prop(16,12,'med')];
+const secretWallPos=pointAt(12,6,1.5);const secretWall=cube(secretWallPos.x,1.5,secretWallPos.z,materials.dark,[2.8,3,2.8],true);secretWall.userData={kind:'secret'};interactables.push(secretWall);
+const secretRoom=pointAt(12,5);cube(secretRoom.x,1.5,secretRoom.z,materials.dark,[2.9,3,2.9],true); // hidden behind false wall; open passage is carved on discovery
+const easter=prop(12,4,'easter');easter.visible=false;
+const exitPos=pointAt(exit.x,exit.z,1.3);const exitMesh=new THREE.Mesh(new THREE.BoxGeometry(2.3,2.6,.35),materials.red);exitMesh.position.set(exitPos.x,1.3,exitPos.z);scene.add(exitMesh);interactables.push(exitMesh);exitMesh.userData={kind:'exit'};
+const player={pos:pointAt(start.x,start.z,1.65),yaw:0,pitch:0,vel:new THREE.Vector3(),hp:100,sanity:100,battery:100,stamina:100,fragments:0,hasKey:false,alive:true,crouch:false,flash:true,selected:0,medkits:0};
+camera.position.copy(player.pos);playerLight.intensity=4.4;
+const keys={};let locked=false,started=false,paused=false,toastTime=0,noise=0,gameTime=0,entity=null,entityState='roam',entityTarget=null,entityTimer=0,attackCooldown=0,damageFlash=0,hideUntil=0,secretFound=false,win=false;
+const learning={run:0,light:0,hide:0,noise:0,lastStrategy:'none',adaptLevel:0};
+function notify(t){$('toast').textContent=t;toastTime=2.7}
+function begin(load){$('menu').style.display='none';$('hud').style.display='block';started=true;if(innerWidth<850)$('mobile').style.display='block';if(load){try{const s=JSON.parse(localStorage.getItem('rcb_verity_save')||'null');if(s){player.hp=s.hp??100;player.sanity=s.sanity??100;player.battery=s.battery??100;player.stamina=s.stamina??100;player.fragments=s.fragments??0;player.hasKey=!!s.hasKey;player.pos.set(...(s.pos||player.pos.toArray()));player.yaw=s.yaw||0;player.medkits=s.medkits||0;camera.position.copy(player.pos);notify('СОХРАНЕНИЕ ВОССТАНОВЛЕНО')}}catch(e){notify('СОХРАНЕНИЕ НЕ ЧИТАЕТСЯ')}}updateHud();lockMouse()}
+function lockMouse(){renderer.domElement.requestPointerLock?.()}
+renderer.domElement.addEventListener('click',()=>{if(started&&!paused&&!locked)lockMouse()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(!locked||paused)return;player.yaw-=e.movementX*.0021;player.pitch=Math.max(-1.3,Math.min(1.3,player.pitch-e.movementY*.0021));camera.rotation.y=player.yaw;camera.rotation.x=player.pitch});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&started&&player.alive)pauseGame();if(e.code==='KeyF')toggleFlash();if(e.code==='KeyE')interact();if(e.code==='ControlLeft'||e.code==='ControlRight')player.crouch=true;if(e.code==='Digit1')player.selected=0;if(e.code==='Digit2')player.selected=1;if(e.code==='Digit3')player.selected=2;if(e.code==='Digit4')player.selected=3;if(e.code==='KeyQ')useMedkit();if(e.code==='Space')e.preventDefault()});
+document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ControlLeft'||e.code==='ControlRight')player.crouch=false});
+function toggleFlash(){if(player.battery<=0){notify('БАТАРЕЯ ПУСТА');return}player.flash=!player.flash;playerLight.intensity=player.flash?4.4:0;learning.light+=.25;noise+=.03;notify(player.flash?'ФОНАРЬ ВКЛЮЧЁН':'ФОНАРЬ ВЫКЛЮЧЕН')}
+function useMedkit(){if(player.medkits>0&&player.hp<100){player.medkits--;player.hp=Math.min(100,player.hp+35);notify('АПТЕЧКА ИСПОЛЬЗОВАНА')}else notify('НЕТ АПТЕЧЕК ИЛИ ЗДОРОВЬЕ ПОЛНОЕ')}
+function pauseGame(){paused=!paused;$('modal').style.display=paused?'grid':'none';$('modalBrand').textContent='RCBAING / PAUSE';$('modalTitle').textContent='ПАУЗА';$('modalText').textContent='Существо не перестаёт слушать. Вернись, когда будешь готов.';if(paused)document.exitPointerLock?.()}
+$('newGame').onclick=()=>begin(false);$('continueGame').onclick=()=>begin(true);$('resume').onclick=()=>{paused=false;$('modal').style.display='none';lockMouse()};$('restart').onclick=()=>location.reload();$('toMenu').onclick=()=>location.reload();
+function distance(a,b){return a.distanceTo(b)}
+function nearestInteractable(){let best=null,d=3.2;for(const m of interactables){if(!m.visible)continue;const dd=distance(camera.position,m.position);if(dd<d){const dir=m.position.clone().sub(camera.position).normalize();if(camera.getWorldDirection(new THREE.Vector3()).dot(dir)>.55){d=dd;best=m}}}return best}
+function interact(){if(!started||paused||!player.alive)return;const m=nearestInteractable();if(!m){notify('ЗДЕСЬ НИЧЕГО НЕТ');return}const kind=m.userData.kind;if(kind==='fragment'){m.visible=false;player.fragments++;player.sanity=Math.min(100,player.sanity+7);notify('ФРАГМЕНТ СИГНАЛА НАЙДЕН');if(player.fragments===3)notify('ВСЕ ФРАГМЕНТЫ СОБРАНЫ. НАЙДИ КЛЮЧ.');}
+else if(kind==='key'){if(player.fragments<3){notify('ЗАМОК НЕ РЕАГИРУЕТ. НУЖНЫ ФРАГМЕНТЫ.');return}player.hasKey=true;m.visible=false;notify('КЛЮЧ ДОСТУПА ПОЛУЧЕН')}
+else if(kind==='med'){player.medkits++;m.visible=false;notify('АПТЕЧКА ПОДОБРАНА · Q — ИСПОЛЬЗОВАТЬ')}
+else if(kind==='door'){m.userData.open=!m.userData.open;m.visible=!m.userData.open;m.userData.open?notify('ДВЕРЬ ОТКРЫТА'):notify('ДВЕРЬ ЗАКРЫТА')}
+else if(kind==='secret'){if(!secretFound){secretFound=true;m.visible=false;solid.splice(solid.indexOf(m),1);easter.visible=true;notify('СЕКРЕТНАЯ КОМНАТА ОТКРЫТА: RCBaing!')}else notify('ТАЙНИК УЖЕ ОТКРЫТ')}
+else if(kind==='easter'){m.visible=false;player.battery=100;player.sanity=100;player.medkits++;notify('ПАСХАЛКА RCBaing: +БАТАРЕЯ, +РАССУДОК, +АПТЕЧКА')}
+else if(kind==='exit'){if(player.fragments<3){notify('ШЛЮЗ ЗАБЛОКИРОВАН: НЕТ 3 ФРАГМЕНТОВ');return}if(!player.hasKey){notify('НУЖЕН КЛЮЧ ДОСТУПА');return}victory()}}
+function victory(){win=true;player.alive=false;document.exitPointerLock?.();$('modal').style.display='grid';$('modalBrand').textContent='СИГНАЛ ВОССТАНОВЛЕН';$('modalTitle').textContent='ТЫ ВЫБРАЛСЯ';$('modalText').textContent='Ты покинул сектор 07-A. Но в последнем кадре камеры что-то двигалось за твоей спиной.';$('resume').style.display='none'}
+function endGame(){player.alive=false;document.exitPointerLock?.();$('modal').style.display='grid';$('modalBrand').textContent='CONNECTION LOST';$('modalTitle').textContent='VERITY НАШЛА ТЕБЯ';$('modalText').textContent=`Фрагменты: ${player.fragments}/3 · Адаптация существа: ${Math.round(learning.adaptLevel*100)}%. Попробуй изменить тактику.`;$('resume').style.display='none'}
+function save(){try{localStorage.setItem('rcb_verity_save',JSON.stringify({hp:player.hp,sanity:player.sanity,battery:player.battery,stamina:player.stamina,fragments:player.fragments,hasKey:player.hasKey,pos:player.pos.toArray(),yaw:player.yaw,medkits:player.medkits}))}catch(e){}}
+window.addEventListener('beforeunload',save);
+function makeEntity(){entity=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.9,2.1,.65),materials.black);body.position.y=1.25;body.castShadow=true;entity.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(.95,.85,.8),materials.black);head.position.y=2.65;entity.add(head);for(const x of [-.25,.25]){const eye=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.06),materials.red);eye.position.set(x,2.72,-.42);entity.add(eye)}for(const x of [-.55,.55]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.22,1.45,.22),materials.black);arm.position.set(x,1.3,0);arm.rotation.z=x*.4;entity.add(arm)}entity.position.copy(pointAt(23,1,0));scene.add(entity);entityState='roam';entityTarget=null}
+function openTiles(){return map.flatMap((row,z)=>row.map((v,x)=>v===0?{x,z}:null).filter(Boolean))}
+const walkables=openTiles();
+function chooseEntityTarget(){let candidates=walkables.filter(p=>Math.abs(p.x-player.pos.x/CELL-12)+Math.abs(p.z-player.pos.z/CELL-12)>3);if(!candidates.length)return;const p=candidates[Math.floor(Math.random()*candidates.length)];entityTarget=pointAt(p.x,p.z,0)}
+function pathStep(from,to){const a=Math.round(from.x/CELL+12),b=Math.round(from.z/CELL+12),tx=Math.round(to.x/CELL+12),tz=Math.round(to.z/CELL+12);let q=[[a,b]],seen=new Set([key(a,b)]),prev=new Map(),found=false;while(q.length){const [x,z]=q.shift();if(x===tx&&z===tz){found=true;break}for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let nx=x+dx,nz=z+dz,k=key(nx,nz);if(nx>=0&&nz>=0&&nx<W&&nz<H&&map[nz][nx]===0&&!seen.has(k)){seen.add(k);prev.set(k,[x,z]);q.push([nx,nz])}}}if(!found)return null;let cur=[tx,tz],path=[cur];while(cur[0]!==a||cur[1]!==b){cur=prev.get(key(...cur));if(!cur)return null;path.unshift(cur)}return path.length>1?pointAt(path[1][0],path[1][1],0):null}
+function updateAI(dt){if(!entity)return;const d=distance(entity.position,player.pos),dark=!player.flash,playerMoving=player.vel.length()>.8,sprinting=keys.ShiftLeft||keys.ShiftRight;
+learning.run+=(sprinting&&playerMoving?dt*.12:-dt*.025);learning.light+=(!dark?dt*.045:-dt*.015);learning.hide+=(player.crouch?dt*.07:-dt*.02);learning.noise+=noise*dt*.05;noise=Math.max(0,noise-dt*.25);
+learning.adaptLevel=THREE.MathUtils.clamp((learning.run+learning.light+learning.hide+learning.noise)/9,0,1);
+const sight= d<12&&player.flash&&camera.getWorldDirection(new THREE.Vector3()).dot(entity.position.clone().sub(camera.position).normalize())>.2;
+if(d<17||sight||noise>.55){entityState='hunt';entityTimer=5}
+else if(entityState==='hunt'){entityTimer-=dt;if(entityTimer<=0)entityState='search'}
+if(entityState==='roam'&&!entityTarget)chooseEntityTarget();
+if(entityState==='search'){if(!entityTarget||distance(entity.position,entityTarget)<1)chooseEntityTarget();if(d<10&&learning.hide>.9){entityState='investigate';entityTarget=player.pos.clone()}}
+if(entityState==='hunt'){entityTarget=player.pos.clone();if(learning.hide>1.2&&player.crouch&&d>5&&Math.random()<dt*.22){entityState='search';entityTarget=null;notify('VERITY ПОТЕРЯЛА ТВОЙ СЛЕД')}}
+if(entityState==='investigate'&&d<2.2){entityState='hunt'}
+if(entityTarget){const step=pathStep(entity.position,entityTarget);if(step){const dir=step.sub(entity.position);dir.y=0;if(dir.length()>.15){dir.normalize();let speed=entityState==='hunt'?2.3+learning.adaptLevel*1.8:1.05+learning.adaptLevel*.5;if(learning.run>1.1&&sprinting)speed+=.6;if(learning.light>1.1&&player.flash)speed+=.35;entity.position.addScaledVector(dir,speed*dt);entity.lookAt(player.pos.x,entity.position.y,player.pos.z)}}}
+if(player.flash&&player.battery>0&&d<6){const forward=camera.getWorldDirection(new THREE.Vector3());const to=entity.position.clone().sub(camera.position).normalize();if(forward.dot(to)>.72){entity.position.addScaledVector(to,-dt*(.8+learning.light*.15));player.sanity=Math.min(100,player.sanity+dt*.3)}}
+if(d<1.5){attackCooldown+=dt;if(attackCooldown>1.15){player.hp-=13;player.sanity-=8;attackCooldown=0;$('danger').style.border='16px solid rgba(255,20,35,.35)';setTimeout(()=>$('danger').style.border='0 solid transparent',160);notify('VERITY АТАКУЕТ!');if(player.hp<=0||player.sanity<=0)endGame()}}
+if(d>22&&entityState==='hunt'){entityState='search';entityTarget=null}
+$('signal').textContent=entityState==='hunt'?'HUNTING':entityState==='investigate'?'NEARBY':entityState==='search'?'SEARCH':'STABLE';
+}
+function updateHud(){for(const [id,v] of [['hp',player.hp],['san',player.sanity],['bat',player.battery],['sta',player.stamina]]){$(id).style.width=Math.max(0,v)+'%';$(id+'N').textContent=Math.round(v)}$('fragCount').textContent=player.fragments+' / 3';$('objective').textContent=player.fragments<3?'НАЙДИ ФРАГМЕНТЫ СИГНАЛА':!player.hasKey?'ФРАГМЕНТЫ СОБРАНЫ · НАЙДИ КЛЮЧ':'ОТКРОЙ ШЛЮЗ ВЫХОДА'}
+function drawMap(){const c=$('minimap'),ctx=c.getContext('2d');ctx.clearRect(0,0,120,120);const s=4.4;for(let z=0;z<H;z++)for(let x=0;x<W;x++){ctx.fillStyle=map[z][x]?'#344139':'#111a15';ctx.fillRect(5+x*s,5+z*s,s-0.4,s-0.4)}ctx.fillStyle='#b8ff73';ctx.fillRect(5+(player.pos.x/CELL+12)*s-2,5+(player.pos.z/CELL+12)*s-2,4,4);if(entity){ctx.fillStyle='#ff4050';ctx.fillRect(5+(entity.position.x/CELL+12)*s-2,5+(entity.position.z/CELL+12)*s-2,4,4)}}
+function update(dt){if(!started||paused||!player.alive)return;gameTime+=dt;const sprint=(keys.ShiftLeft||keys.ShiftRight)&&player.stamina>1&&!player.crouch;const crouch=player.crouch;const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let dir=new THREE.Vector3();if(keys.KeyW)dir.add(forward);if(keys.KeyS)dir.sub(forward);if(keys.KeyD)dir.add(right);if(keys.KeyA)dir.sub(right);if(dir.lengthSq())dir.normalize();const speed=crouch?1.35:sprint?5.5:3.25;const old=player.pos.clone();player.pos.addScaledVector(dir,speed*dt);const radius=.42;for(const m of solid){if(!m.visible)continue;const b=new THREE.Box3().setFromObject(m);const px=THREE.MathUtils.clamp(player.pos.x,b.min.x,b.max.x),pz=THREE.MathUtils.clamp(player.pos.z,b.min.z,b.max.z);if((player.pos.x-px)**2+(player.pos.z-pz)**2<radius*radius){player.pos.x=old.x;player.pos.z=old.z;break}}
+player.pos.y=crouch?1.05:1.65;camera.position.copy(player.pos);camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+if(sprint&&dir.lengthSq()){player.stamina=Math.max(0,player.stamina-dt*20);noise+=dt*.45;learning.run+=dt*.015}else player.stamina=Math.min(100,player.stamina+dt*(crouch?17:10));
+if(!crouch&&dir.lengthSq())noise+=dt*.08;if(player.flash&&player.battery>0)player.battery=Math.max(0,player.battery-dt*.18);if(player.battery<=0){player.flash=false;playerLight.intensity=0}
+if(player.sanity<30&&Math.random()<dt*.12){camera.rotation.z=(Math.random()-.5)*.035}else camera.rotation.z*=.9;
+for(const m of interactables){if(m.visible&&m.userData.kind==='fragment')m.rotation.y+=dt*.8;if(m.visible&&m.userData.kind==='easter')m.rotation.y+=dt}
+if(entity)updateAI(dt);if(player.hp<=0||player.sanity<=0)endGame();
+const target=nearestInteractable();$('prompt').textContent=target?({fragment:'E — забрать фрагмент',key:'E — взять ключ',med:'E — подобрать аптечку',door:'E — открыть / закрыть дверь',secret:'E — проверить стену',easter:'E — забрать секрет RCBaing',exit:'E — активировать шлюз'}[target.userData.kind]||'E — взаимодействовать'):'WASD — двигаться · E — взаимодействовать · Q — аптечка';
+if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').textContent=''}
+if(Math.floor(gameTime)%2===0)save();updateHud();if(Math.floor(gameTime*2)%2===0)drawMap()}
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.045);update(dt);renderer.render(scene,camera)}animate();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act;b.addEventListener('pointerdown',e=>{e.preventDefault();if(a==='run')keys.ShiftLeft=true;if(a==='use')interact();if(a==='lamp')toggleFlash();if(a==='crouch')player.crouch=true});b.addEventListener('pointerup',()=>{if(a==='run')keys.ShiftLeft=false;if(a==='crouch')player.crouch=false})});
+renderer.domElement.addEventListener('mousedown',e=>{if(!locked||paused)return;if(e.button===0){noise+=.5;if(entity&&distance(entity.position,player.pos)<4){entity.position.add(new THREE.Vector3(Math.sin(player.yaw),0,Math.cos(player.yaw)).multiplyScalar(1.1));notify('ТЫ ОТТОЛКНУЛ СУЩЕСТВО')}}});
+setTimeout(()=>{if(!entity)makeEntity()},9000);
+</script>
+</body>
+</html>

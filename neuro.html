@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аля v5 — нейро-собеседница RCBaing</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#131724;--line:rgba(255,255,255,.09);--text:#f4f6ff;--muted:#9ba5bd;--accent:#8b7cff;--cyan:#54d8e8;--pink:#ff6e9c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,rgba(106,87,255,.18),transparent 34%),var(--bg);color:var(--text);font:15px/1.6 Manrope,system-ui,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:22px 14px}
+.app{width:min(800px,100%);display:flex;flex-direction:column;gap:13px}
+header{display:flex;align-items:center;gap:12px}
+.mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:19px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--pink));animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 40px #ff6e9c55}}
+h1{font-size:20px;margin:0}header small{display:block;color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.chat{height:47vh;min-height:300px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:90%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.6;white-space:pre-wrap;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.msg.alya{align-self:flex-start;background:#0d1220;border:1px solid var(--line);border-radius:16px 16px 16px 5px}
+.msg.me{align-self:flex-end;background:linear-gradient(120deg,#4d3f8f,#7a4d8f);border-radius:16px 16px 5px 16px}
+.msg small{display:block;color:var(--muted);font-size:10px;margin-top:7px}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:blink .9s infinite}
+@keyframes blink{50%{opacity:.15}}
+.inputrow{display:flex;gap:9px}
+input{flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0d1220;color:var(--text);outline:none;font:inherit}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b7cff22}
+.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:800;cursor:pointer;background:linear-gradient(110deg,var(--accent),#5b9fff);color:#fff;transition:.2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:wait}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{border:1px solid var(--line);background:#ffffff08;color:var(--text);border-radius:12px;padding:9px 13px;cursor:pointer;font-size:12px;font-weight:700}
+.ghost:hover{border-color:var(--accent)}
+.ghost.on{background:linear-gradient(110deg,#ff6e9c,#ff9f45);border:0;color:#1a0b12}
+.hidden{display:none!important}
+.trainer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:9px}
+.trainer input{padding:11px 14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.stats b{color:var(--text)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:12px 18px;border:1px solid #7658a5;border-radius:12px;background:#171d2d;font-size:13px;transition:.25s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hint{color:var(--muted);font-size:12px;line-height:1.7}
+.hint code{color:#c8c1ff;background:#8b7cff18;padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="mark">✦</div><div><h1>Аля v5 · нейро-собеседница RCBaing</h1><small>TF-IDF память · формы слов · контекст · 8 источников</small></div></header>
+
+  <div class="chat" id="chat"></div>
+  <div class="inputrow">
+    <input id="ask" placeholder="Спроси о чём угодно…" autocomplete="off">
+    <button class="btn" id="btnSend">Отправить</button>
+  </div>
+  <div class="tools">
+    <button class="ghost on" id="btnAutoWiki">🌐 Сам поиск: вкл ✦</button>
+    <button class="ghost" id="btnTrain">🎓 Научить пару</button>
+    <button class="ghost" id="btnText">✍️ Свой текст</button>
+    <button class="ghost" id="btnForget">Забыть всё</button>
+  </div>
+  <div class="trainer hidden" id="trainer">
+    <input id="tQ" placeholder="Вопрос" autocomplete="off">
+    <input id="tA" placeholder="Ответ" autocomplete="off">
+    <button class="btn" id="btnSavePair">Выучить</button>
+  </div>
+  <div class="trainer hidden" id="texter">
+    <input id="tText" placeholder="Вставь текст — Аля запомнит каждую фразу" autocomplete="off">
+    <button class="btn" id="btnSaveText">Запомнить</button>
+  </div>
+  <div class="stats">
+    <span>пар: <b id="stPairs">0</b></span>
+    <span>фактов: <b id="stMem">0</b></span>
+    <span>статей: <b id="stArt">0</b></span>
+    <span id="srcStats"></span>
+  </div>
+  <p class="hint">Говори по-человечески: «кто такой Королёв?», «что такое квазар?», «расскажи про нейросети», потом «а ещё?» — продолжит тему. <code>память:</code> — покажет последние выученные факты. Команды <code>учи:</code> и <code>запомни: вопрос = ответ</code> работают.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+window.onerror = function (msg, src, line) {
+  var chat = document.getElementById('chat');
+  if (chat) {
+    var d = document.createElement('div');
+    d.className = 'msg alya';
+    d.textContent = '⚠️ Ошибка скрипта: ' + msg + ' (строка ' + line + ')';
+    chat.appendChild(d);
+  }
+};
+</script>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var KEY = 'rcbaing_alya_v5', MAX_MEM = 6000;
+var IN = 128, H = 32;
+
+function newBrain(){ return {pairs:[], mem:[], chain:{}, src:{}, articles:0, W1:null, b1:null, W2:null, b2:null, idx:{}}; }
+var brain;
+try { brain = JSON.parse(localStorage.getItem(KEY)); } catch(e){ brain = null; }
+if (!brain || !brain.mem || !brain.chain) brain = newBrain();
+if (!brain.src) brain.src = {};
+if (!brain.idx) brain.idx = {};
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(brain)); } catch(e){} }
+
+// ==== Язык: формы слов (простая нормализация русских окончаний) ====
+var SUFFIXES = ['ирования','ированию','ированием','иями','ями','ами','ями','ов','ев','ий','ый','ой','ая','яя','ое','ее','ые','ие','ах','ях','ую','юю','ешь','ишь','ете','ите','ет','ит','ут','ют','ат','ят','ла','ло','ли','л','ть','ся','сь','а','я','о','е','у','ю','ы','и','й'];
+function stem(w){
+  if (w.length < 5) return w;
+  for (var i = 0; i < SUFFIXES.length; i++){
+    var s = SUFFIXES[i];
+    if (w.length - s.length >= 4 && w.slice(w.length - s.length) === s) return w.slice(0, w.length - s.length);
+  }
+  return w;
+}
+function tokens(t){ return (String(t).toLowerCase().match(/[а-яёa-z0-9]+/g) || []); }
+function stemsOf(t){
+  var ws = tokens(t), out = [];
+  for (var i = 0; i < ws.length; i++){
+    var w = ws[i];
+    if (w.length > 2 && !STOP[w]) out.push(stem(w));
+  }
+  return out;
+}
+
+// ==== Индекс памяти: слово -> номера фактов ====
+function indexSentence(i){
+  var ws = tokens(brain.mem[i]);
+  var seen = {};
+  for (var j = 0; j < ws.length; j++){
+    var st = stem(ws[j]);
+    if (!seen[st]){
+      seen[st] = 1;
+      if (!brain.idx[st]) brain.idx[st] = [];
+      brain.idx[st].push(i);
+    }
+  }
+}
+function rebuildIndex(){
+  brain.idx = {};
+  for (var i = 0; i < brain.mem.length; i++) indexSentence(i);
+}
+
+// ==== Нейросеть: пары вопрос -> ответ (MLP) ====
+function rand(n){ return (Math.random() * 2 - 1) * Math.sqrt(2 / n); }
+function makeRow(n){ var r = []; for (var i = 0; i < n; i++) r.push(rand(n)); return r; }
+function hash(w){ var h = 0; for (var i = 0; i < w.length; i++) h = (h * 31 + w.charCodeAt(i)) >>> 0; return h % IN; }
+function features(text){
+  var x = new Float32Array(IN), ws = tokens(text);
+  for (var i = 0; i < ws.length; i++) x[hash(ws[i])] = 1;
+  return x;
+}
+function ensureNet(){
+  if (brain.W1) return;
+  brain.W1 = []; brain.b1 = []; brain.W2 = []; brain.b2 = [];
+  for (var j = 0; j < H; j++){ brain.W1.push(makeRow(IN)); brain.b1.push(0); }
+}
+function rebuildOutput(){
+  ensureNet();
+  var oldW2 = brain.W2 || [], oldB2 = brain.b2 || [];
+  brain.W2 = []; brain.b2 = [];
+  for (var k = 0; k < brain.pairs.length; k++){
+    brain.W2.push(oldW2[k] || makeRow(H));
+    brain.b2.push(typeof oldB2[k] === 'number' ? oldB2[k] : 0);
+  }
+}
+function forward(x){
+  var h = [];
+  for (var j = 0; j < H; j++){
+    var s = brain.b1[j];
+    for (var i = 0; i < IN; i++) s += brain.W1[j][i] * x[i];
+    h.push(Math.tanh(s));
+  }
+  var raw = [], max = -1e9;
+  for (var k = 0; k < brain.pairs.length; k++){
+    var s2 = brain.b2[k];
+    for (var j2 = 0; j2 < H; j2++) s2 += brain.W2[k][j2] * h[j2];
+    raw.push(s2); if (s2 > max) max = s2;
+  }
+  var sum = 0, o = [];
+  for (var k2 = 0; k2 < raw.length; k2++){ var e = Math.exp(raw[k2] - max); o.push(e); sum += e; }
+  for (var k3 = 0; k3 < o.length; k3++) o[k3] /= sum;
+  return {o: o, h: h};
+}
+function trainPair(q, target, epochs){
+  if (!epochs) epochs = 400;
+  rebuildOutput();
+  var x = features(q), lr = 0.15;
+  for (var e = 0; e < epochs; e++){
+    var r = forward(x), o = r.o, h = r.h;
+    var dh = []; for (var j = 0; j < H; j++) dh.push(0);
+    for (var k = 0; k < brain.pairs.length; k++){
+      var d = o[k] - (k === target ? 1 : 0);
+      for (var j2 = 0; j2 < H; j2++){ dh[j2] += brain.W2[k][j2] * d; brain.W2[k][j2] -= lr * d * h[j2]; }
+      brain.b2[k] -= lr * d;
+    }
+    for (var j3 = 0; j3 < H; j3++){
+      var g = dh[j3] * (1 - h[j3] * h[j3]);
+      for (var i = 0; i < IN; i++) brain.W1[j3][i] -= lr * g * x[i];
+      brain.b1[j3] -= lr * g;
+    }
+  }
+}
+function think(text){
+  if (!brain.pairs.length || !brain.W1) return {best: -1, conf: 0};
+  var o = forward(features(text)).o;
+  var best = 0;
+  for (var k = 1; k < o.length; k++) if (o[k] > o[best]) best = k;
+  return {best: best, conf: o[best]};
+}
+
+// ==== Память с TF-IDF ====
+function splitSentences(text){
+  var clean = String(text).replace(/\s+/g, ' ');
+  return clean.replace(/([.!?])\s+/g, '$1\u0001').split('\u0001');
+}
+function learnText(text, source){
+  var sents = splitSentences(text).map(function(s){ return s.trim(); })
+    .filter(function(s){ return s.length >= 25 && s.length <= 260 && s.indexOf('http') === -1; });
+  var added = 0;
+  for (var i = 0; i < sents.length; i++){
+    var s = sents[i];
+    if (brain.mem.indexOf(s) !== -1) continue;
+    brain.mem.push(s); added++;
+    indexSentence(brain.mem.length - 1);
+    var ws = tokens(s);
+    for (var j = 0; j < ws.length - 2; j++){
+      var key = ws[j] + ' ' + ws[j + 1];
+      if (!brain.chain[key]) brain.chain[key] = [];
+      brain.chain[key].push(ws[j + 2]);
+    }
+  }
+  if (added && source) brain.src[source] = (brain.src[source] || 0) + added;
+  if (brain.mem.length > MAX_MEM){
+    var drop = brain.mem.length - MAX_MEM;
+    brain.mem.splice(0, drop);
+    rebuildIndex();
+  }
+  return added;
+}
+// Главная сила: релевантный поиск фактов с весами TF-IDF
+function bestFacts(query, count, exclude){
+  var qs = stemsOf(query);
+  if (!qs.length || !brain.mem.length) return [];
+  var N = brain.mem.length;
+  var scores = {}, id;
+  for (var i = 0; i < qs.length; i++){
+    var postings = brain.idx[qs[i]];
+    if (!postings || !postings.length) continue;
+    var idf = Math.log(N / postings.length) + 0.5;
+    for (var j = 0; j < postings.length; j++){
+      id = postings[j];
+      scores[id] = (scores[id] || 0) + idf;
+    }
+  }
+  // бонус за точное вхождение целого слова
+  var rawWords = tokens(query).filter(function(w){ return w.length > 3 && !STOP[w]; });
+  for (id in scores){
+    var low = brain.mem[id].toLowerCase();
+    for (var w = 0; w < rawWords.length; w++) if (low.indexOf(rawWords[w]) !== -1) scores[id] += 0.6;
+  }
+  var ids = Object.keys(scores).filter(function(k){ return !exclude || exclude.indexOf(brain.mem[k]) === -1; });
+  ids.sort(function(a, b){ return scores[b] - scores[a]; });
+  var out = [];
+  for (var m = 0; m < ids.length && out.length < count; m++){
+    if (scores[ids[m]] >= 1.0) out.push(brain.mem[ids[m]]);
+  }
+  return out;
+}
+function generate(seed){
+  var keys = Object.keys(brain.chain);
+  if (!keys.length) return null;
+  var k = null;
+  if (seed){
+    var st = stem(seed);
+    for (var i = 0; i < keys.length; i++) if (keys[i].indexOf(st) !== -1){ k = keys[i]; break; }
+  }
+  if (!k) k = keys[Math.floor(Math.random() * keys.length)];
+  var out = k.split(' ');
+  for (var step = 0; step < 35; step++){
+    var nexts = brain.chain[out[out.length - 2] + ' ' + out[out.length - 1]];
+    if (!nexts) break;
+    var w = nexts[Math.floor(Math.random() * nexts.length)];
+    out.push(w);
+    if (/[.!?]$/.test(w)) break;
+  }
+  var t = out.join(' ');
+  if (!/[.!?]$/.test(t)) t += '…';
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+// ==== Источники ====
+function jsonFetch(url){
+  return fetch(url).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+function wikiSearch(lang, q, limit){
+  var u = 'https://' + lang + '.wikipedia.org/w/api.php?origin=*&format=json&' +
+    new URLSearchParams({action:'query', list:'search', srsearch:q, srlimit:String(limit || 3)});
+  return jsonFetch(u).then(function(d){ return ((d.query && d.query.search) || []).map(function(x){ return x.title; }); });
+}
+function wikiExtract(lang, title){
+  var u = 'https://' + lang + '.wikipedia.org/w/api.php?origin=*&format=json&' +
+    new URLSearchParams({action:'query', prop:'extracts', explaintext:'1', exchars:'1200', titles:title, redirects:'1'});
+  return jsonFetch(u).then(function(d){
+    var pages = d.query && d.query.pages ? Object.keys(d.query.pages) : [];
+    return pages.length ? (d.query.pages[pages[0]].extract || '') : '';
+  });
+}
+function ddgSearch(q){
+  var u = 'https://api.duckduckgo.com/?' + new URLSearchParams({q:q, format:'json', no_html:'1', skip_disambig:'1'});
+  return jsonFetch(u).then(function(d){
+    var out = [];
+    if (d.AbstractText) out.push(d.AbstractText);
+    if (d.Definition) out.push(d.Definition);
+    var rt = d.RelatedTopics || [];
+    for (var i = 0; i < rt.length && out.length < 3; i++) if (rt[i].Text) out.push(rt[i].Text);
+    return out;
+  });
+}
+function dictSearch(word){
+  var u = 'https://ru.wiktionary.org/w/api.php?origin=*&format=json&' +
+    new URLSearchParams({action:'query', prop:'extracts', explaintext:'1', exchars:'600', titles:word});
+  return jsonFetch(u).then(function(d){
+    var pages = d.query && d.query.pages ? Object.keys(d.query.pages) : [];
+    return pages.length ? [d.query.pages[pages[0]].extract || ''] : [];
+  });
+}
+
+var LANGS = ['ru', 'en', 'uk', 'de', 'fr', 'es'];
+var LANG_NAMES = {ru:'Википедия (рус)', en:'Wikipedia (eng)', uk:'Вікіпедія (укр)', de:'Wikipedia (deu)', fr:'Wikipédia (fra)', es:'Wikipedia (esp)', ddg:'DuckDuckGo', dict:'Викисловарь'};
+
+async function searchEverywhere(query){
+  for (var li = 0; li < LANGS.length; li++){
+    var lang = LANGS[li];
+    try {
+      var t = await wikiSearch(lang, query, lang === 'ru' ? 3 : 2);
+      var ex = await Promise.all(t.map(function(x){ return wikiExtract(lang, x); }));
+      for (var j = 0; j < ex.length; j++){
+        if (ex[j]){
+          learnText(ex[j], lang);
+          return {found: true, lang: lang};
+        }
+      }
+    } catch(e){}
+  }
+  try {
+    var dd = await ddgSearch(query);
+    for (var k = 0; k < dd.length; k++){
+      if (dd[k]){ learnText(dd[k], 'ddg'); return {found: true, lang: 'ddg'}; }
+    }
+  } catch(e){}
+  var single = tokens(query);
+  if (single.length === 1){
+    try {
+      var d2 = await dictSearch(single[0]);
+      if (d2[0]){ learnText(d2[0], 'dict'); return {found: true, lang: 'dict'}; }
+    } catch(e){}
+  }
+  return {found: false};
+}
+
+// ==== Характер ====
+var PERSONA = {
+  greet: ['Привет! Я Аля v5 ✦ Умная память: ищу факты по смыслу, а не по одному совпавшему слову.', 'О, привет! Спрашивай — отвечу по фактам, а не общей скороговоркой.'],
+  smalltalk: {
+    'как дела': ['Отлично — индекс памяти свежий, могу искать быстро 🙂', 'Учусь. Каждая статья делает меня точнее. А у тебя как?'],
+    'кто ты': ['Я Аля — нейросеть RCBaing. У меня TF-IDF память, нейросеть для выученных пар и 8 источников знаний.', 'Меня зовут Аля. Живу в одном HTML-файле и всё, что читаю, — запоминаю навсегда.'],
+    'что ты умеешь': ['Отвечаю по фактам из памяти и интернета, помню контекст разговора («а ещё?» работает!), выучиваю пары. Попробуй: «память:» — покажу, что знаю.'],
+    'пока': ['Пока! Всё выученное сохранено 👋']
+  },
+  fallback: ['Даже все 8 источников молчат — редкая тема! Спроси иначе?', 'Не нашла нигде. Попробуй другими словами или назови тему короче.']
+};
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+var STOP = {что:1,это:1,такое:1,какой:1,какая:1,как:1,почему:1,кто:1,где:1,когда:1,зачем:1,и:1,в:1,на:1,с:1,о:1,а:1,но:1,или:1,для:1,из:1,у:1,по:1,об:1,мне:1,тебе:1,твой:1,моя:1,расскажи:1,про:1,напиши:1,объясни:1,есть:1,быть:1,был:1,была:1,его:1,её:1,них:1,они:1,этот:1,эта:1,эти:1};
+
+// Понимание структуры вопроса: «что такое X», «кто такой X», «расскажи про X»
+function extractTopic(msg){
+  var low = msg.toLowerCase().replace(/ё/g, 'е');
+  var m = low.match(/^(?:что\s+(?:такое|это|за)|кто\s+(?:такой|такая|такое|это)|расскаж(?:и|и мне)\s+(?:про|о|об)|расскажи\s+(?:мне\s+)?о|опиши|объясни\s+(?:что\s+такое)?)\s+(.+)$/);
+  var raw = m ? m[1] : low;
+  var words = tokens(raw).filter(function(w){ return w.length > 2 && !STOP[w]; });
+  if (!words.length) return m ? m[1].trim() : null;
+  return words.slice(0, 4).join(' ');
+}
+
+function reply(msg){
+  var low = msg.toLowerCase().trim();
+  if (/привет|здравств|хай|hello/.test(low)) return {text: pick(PERSONA.greet)};
+  var keys = Object.keys(PERSONA.smalltalk);
+  for (var i = 0; i < keys.length; i++) if (low.indexOf(keys[i]) !== -1) return {text: pick(PERSONA.smalltalk[keys[i]])};
+  if (brain.pairs.length){
+    var t = think(msg);
+    if (t.best >= 0 && t.conf > 0.6) return {text: brain.pairs[t.best].a, note: 'уверенность ' + Math.round(t.conf * 100) + '% (нейросеть)'};
+  }
+  return null;
+}
+
+// ==== Главный цикл ответа ====
+var autoWiki = true, busy = false;
+var lastTopic = null, lastFacts = [];
+
+function pause(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+function factsToAnswer(facts){
+  if (!facts.length) return null;
+  if (facts.length === 1) return facts[0];
+  return facts.map(function(f, i){ return (i + 1) + '. ' + f; }).join('\n');
+}
+
+async function send(text){
+  if (!text || busy) return;
+  addMsg('me', text);
+  var low = text.toLowerCase().trim();
+
+  if (low.indexOf('учи:') === 0){
+    var n = learnText(text.slice(5).trim(), 'ты');
+    save(); updateStats();
+    addMsg('alya', n ? 'Запомнила ' + n + ' новых фактов! 🙂' : 'Это я уже знаю 😌');
+    return;
+  }
+  if (low.indexOf('память:') === 0 || low === 'память'){
+    if (!brain.mem.length){ addMsg('alya', 'Память пуста. Накорми меня текстом или включи поиск!'); return; }
+    var last = brain.mem.slice(-5).reverse();
+    addMsg('alya', 'Вот последние факты в моей памяти:\n' + last.map(function(s, i){ return (i + 1) + '. ' + s; }).join('\n'), 'всего фактов: ' + brain.mem.length);
+    return;
+  }
+  if (low.indexOf('запомни:') === 0){
+    var body = text.slice(8);
+    var parts = body.indexOf(' = ') !== -1 ? body.split(' = ') : body.split('=');
+    var q = (parts[0] || '').trim(), a = (parts[1] || '').trim();
+    if (!q || !a){ addMsg('alya', 'Напиши так: запомни: как тебя зовут? = меня зовут Аля'); return; }
+    teach(q, a); return;
+  }
+
+  busy = true; $('btnSend').disabled = true;
+  try {
+    var t = addMsg('alya', '');
+    t.innerHTML = '<span class="pulse"></span> думаю…';
+
+    var res = reply(text);
+    if (res){
+      await pause(350 + Math.random() * 400);
+      t.remove();
+      addMsg('alya', res.text, res.note);
+      return;
+    }
+
+    // Контекст: «а ещё?» / «подробнее» — продолжаем прошлую тему
+    var followUp = /^(а\s+|и\s+)?(что\s+)?(ещ(е|ё)|дальше|подробнее|продолж(и|ай)|ещ(е|ё) раз|и\?)/.test(low);
+    var topic = followUp && lastTopic ? lastTopic : extractTopic(text);
+
+    if (followUp && lastTopic){
+      var more = bestFacts(lastTopic, 3, lastFacts);
+      t.remove();
+      if (more.length){
+        lastFacts = lastFacts.concat(more);
+        addMsg('alya', factsToAnswer(more), 'продолжаю тему «' + lastTopic + '» — из памяти');
+      } else {
+        addMsg('alya', 'По теме «' + lastTopic + '» в памяти больше нет. Могу поискать заново или сменим тему — скажи о чём!');
+      }
+      return;
+    }
+
+    if (!topic){
+      t.remove();
+      var g0 = generate(null);
+      addMsg('alya', g0 ? g0 + '\n\n— собрала из выученных слов' : pick(PERSONA.fallback), 'честно: не поняла тему');
+      return;
+    }
+
+    t.innerHTML = 'Не знаю про «' + topic + '»… ищу в 8 источниках 🌐<span class="pulse"></span>';
+
+    // Сначала проверяем память ещё раз — вдруг уже учили
+    var known = bestFacts(topic, 3, null);
+    if (!known.length && autoWiki){
+      var found = false;
+      for (var attempt = 0; attempt < 2 && !found; attempt++){
+        var r2 = await searchEverywhere(topic);
+        if (r2.found){
+          known = bestFacts(topic, 3, null);
+          found = known.length > 0;
+        }
+        if (!found) await pause(700);
+      }
+    }
+    t.remove();
+
+    if (known.length){
+      lastTopic = topic; lastFacts = known.slice();
+      addMsg('alya', factsToAnswer(known), 'факты по теме «' + topic + '»' + (autoWiki ? ' · проверила память и источники' : ' · из памяти'));
+    } else {
+      var g = generate(stemsOf(topic)[0]);
+      addMsg('alya', g ? g + '\n\n— точных фактов не нашла, собрала из выученного' : pick(PERSONA.fallback), 'честно: не нашла');
+    }
+  } catch(e){
+    addMsg('alya', 'Что-то сломалось: ' + e.message);
+  } finally {
+    busy = false; $('btnSend').disabled = false;
+  }
+}
+
+// ==== Интерфейс ====
+var chat = $('chat');
+function addMsg(cls, text, note){
+  var d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = text;
+  if (note){
+    var s = document.createElement('small');
+    s.textContent = '— ' + note;
+    d.appendChild(s);
+  }
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+function updateStats(){
+  $('stPairs').textContent = brain.pairs.length;
+  $('stMem').textContent = brain.mem.length;
+  $('stArt').textContent = brain.articles || 0;
+  var parts = [], keys = Object.keys(brain.src);
+  for (var i = 0; i < keys.length; i++) parts.push((LANG_NAMES[keys[i]] || keys[i]) + ': ' + brain.src[keys[i]]);
+  $('srcStats').innerHTML = parts.length ? 'источники: <b>' + parts.join(', ') + '</b>' : '';
+}
+var toastT;
+function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2200); }
+function teach(q, a){
+  brain.pairs.push({q: q, a: a});
+  trainPair(q, brain.pairs.length - 1);
+  save(); updateStats();
+  addMsg('alya', 'Выучила! На вопрос «' + q + '» я отвечу: ' + a, 'нейросеть обучена ✦');
+}
+
+$('btnSend').onclick = function(){ var v = $('ask').value.trim(); $('ask').value = ''; send(v); };
+$('ask').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('btnSend').onclick(); });
+$('btnAutoWiki').onclick = function(){
+  autoWiki = !autoWiki;
+  $('btnAutoWiki').textContent = autoWiki ? '🌐 Сам поиск: вкл ✦' : '🌐 Сам поиск: выкл';
+  $('btnAutoWiki').classList.toggle('on', autoWiki);
+};
+$('btnTrain').onclick = function(){ $('trainer').classList.toggle('hidden'); $('texter').classList.add('hidden'); $('tQ').focus(); };
+$('btnText').onclick = function(){ $('texter').classList.toggle('hidden'); $('trainer').classList.add('hidden'); $('tText').focus(); };
+$('btnSavePair').onclick = function(){
+  var q = $('tQ').value.trim(), a = $('tA').value.trim();
+  if (!q || !a){ toast('Заполни и вопрос, и ответ'); return; }
+  teach(q, a); $('tQ').value = ''; $('tA').value = ''; $('trainer').classList.add('hidden');
+};
+$('btnSaveText').onclick = function(){
+  var t = $('tText').value.trim();
+  if (!t){ toast('Вставь текст для запоминания'); return; }
+  var n = learnText(t, 'ты'); save(); updateStats();
+  $('tText').value = ''; $('texter').classList.add('hidden');
+  addMsg('alya', n ? 'Запомнила ' + n + ' фактов! Теперь отвечу по ним фактами.' : 'Всё это уже в памяти 😌');
+};
+$('btnForget').onclick = function(){
+  brain = newBrain(); save(); lastTopic = null; lastFacts = [];
+  chat.innerHTML = ''; updateStats(); hello(); toast('Память очищена');
+};
+
+function hello(){
+  addMsg('alya', 'Привет! Я Аля v5 ✦ Что нового:\n\n• Отвечаю 2–3 релевантными фактами, а не одной строчкой\n• Понимаю формы слов: «нейрон», «нейроны», «нейронов» — для меня одно слово\n• Помню контекст: спроси про что-то, потом скажи «а ещё?» — продолжу тему\n• «память:» — покажу, что запомнила\n\nСпроси: «что такое квазар?» или «кто такой Королёв?»');
+}
+
+rebuildIndex();
+hello(); updateStats();
+wikiSearch('ru', 'тест', 1).then(function(){
+  addMsg('alya', '🌐 Диагностика: источники на связи.', 'готова к вопросам');
+}).catch(function(){
+  addMsg('alya', '⚠️ Нет связи с источниками — проверь интернет.', 'диагностика');
+});
+})();
+</script>
+</body>
+</html>

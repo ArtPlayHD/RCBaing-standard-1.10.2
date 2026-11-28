@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RCBaing: CHUNK ZERO — Horror Survival</title>
+<style>
+:root{--lime:#b6ff65;--red:#ff4b55;--panel:rgba(8,13,12,.82);--line:rgba(182,255,101,.28)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030605;color:#e9f2e8;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.78) 100%);z-index:2}
+.noise{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
+.top{position:absolute;top:18px;left:20px;display:flex;gap:9px;align-items:center}
+.pill{background:var(--panel);border:1px solid var(--line);padding:8px 11px;border-radius:8px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;backdrop-filter:blur(8px)}
+.pill b{color:var(--lime);font-weight:800}
+.stats{position:absolute;left:20px;bottom:22px;width:220px;display:grid;gap:8px}
+.stat{background:var(--panel);border:1px solid rgba(255,255,255,.1);padding:8px 10px;border-radius:7px}
+.statline{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:5px;color:#b8c6bb}
+.track{height:6px;background:#1a2420;border-radius:9px;overflow:hidden}.fill{height:100%;width:100%;background:var(--lime);transition:width .15s}.fill.red{background:var(--red)}.fill.blue{background:#75caff}
+#hotbar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
+.slot{width:48px;height:48px;border:1px solid #637269;background:rgba(4,9,7,.8);border-radius:7px;display:grid;place-items:center;position:relative;font-size:21px}
+.slot small{position:absolute;left:5px;top:3px;color:#b7c4ba;font-size:9px}.slot.active{border:2px solid var(--lime);box-shadow:0 0 18px #aaff6544}
+#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.8}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#e7f2e6;box-shadow:0 0 4px #000}
+#crosshair:before{width:2px;height:16px;left:8px;top:1px}#crosshair:after{height:2px;width:16px;top:8px;left:1px}
+#hint{position:absolute;bottom:83px;left:50%;transform:translateX(-50%);font-size:11px;color:#d4ded4;background:#07100dcc;padding:7px 12px;border-radius:6px;white-space:nowrap}
+#toast{position:absolute;top:75px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.12em;color:var(--lime);text-shadow:0 2px 9px #000}
+#danger{position:absolute;inset:0;border:0 solid rgba(255,20,30,0);transition:border .2s}
+#menu,#overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(120deg,rgba(2,7,5,.96),rgba(5,14,10,.82)),radial-gradient(circle at 70% 20%,#28402a 0,transparent 40%)}
+.panel{width:min(560px,92vw);padding:34px;border:1px solid var(--line);background:rgba(5,11,8,.9);box-shadow:0 25px 100px #000;border-radius:15px;position:relative}
+.brand{font-size:11px;letter-spacing:.35em;color:var(--lime);font-weight:900}
+h1{font-size:clamp(38px,8vw,68px);line-height:.9;letter-spacing:-.06em;margin:17px 0 12px;text-transform:uppercase}
+h1 span{color:var(--lime)}
+.sub{color:#a9b8ac;line-height:1.6;font-size:13px;max-width:440px}
+.warning{margin:22px 0;padding:12px 14px;border-left:2px solid var(--red);background:#ff39400d;color:#c7d0c8;font-size:11px;line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);color:#eaf3e9;background:#101c15;padding:13px 17px;border-radius:7px;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+button.primary{background:var(--lime);color:#071006;border-color:var(--lime)}button:hover{filter:brightness(1.15)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;color:#91a197;font-size:10px}
+.controls div{border:1px solid #ffffff12;padding:9px;border-radius:6px}.controls b{color:#eaf3e9}
+#overlay{display:none;background:rgba(0,0,0,.72);backdrop-filter:blur(7px)}
+#overlay .panel{width:min(420px,90vw);text-align:center}
+#overlay h2{font-size:35px;margin:12px 0}
+#mobile{display:none;position:fixed;inset:0;z-index:7;pointer-events:none}
+.pad{position:absolute;bottom:25px;left:20px;display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:4px;pointer-events:auto}
+.pad button,.mobacts button{padding:0;background:#07100dbb;border-color:#b6ff6566;font-size:16px;touch-action:none}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.mobacts{position:absolute;right:18px;bottom:28px;display:grid;grid-template-columns:55px 55px;gap:7px;pointer-events:auto}.mobacts button{height:48px;font-size:10px}
+@media(max-width:700px){.top{top:10px;left:10px;gap:5px}.pill{font-size:9px;padding:7px}.stats{left:10px;bottom:92px;width:145px}.stat{padding:6px}.statline{font-size:8px}#hotbar{bottom:10px}.slot{width:39px;height:39px;font-size:17px}.panel{padding:25px}.controls{grid-template-columns:1fr 1fr}#hint{bottom:60px;font-size:9px}}
+</style>
+</head>
+<body>
+<div id="game"></div><div class="vignette"></div><div class="noise"></div>
+<div id="menu"><div class="panel">
+<div class="brand">RCBAING STUDIOS / SURVIVAL EXPERIMENT 001</div>
+<h1>CHUNK <span>ZERO</span></h1>
+<div class="sub">Ты проснулся в забытом чанке. Мир выглядит знакомо, но что-то здесь сломано. Собирай ресурсы, строй укрытие и переживи ночь. Не верь тишине.</div>
+<div class="warning">⚠ НОЧЬЮ ОНО ВЫХОДИТ ИЗ ЛЕСА. Свет фонаря замедляет его, но батарея не бесконечна.</div>
+<div class="actions"><button class="primary" id="start">Начать выживание</button><button id="load">Продолжить</button></div>
+<div class="controls"><div><b>W A S D</b> — движение</div><div><b>Мышь</b> — осмотр</div><div><b>Shift</b> — бег</div><div><b>Space</b> — прыжок</div><div><b>ЛКМ</b> — ломать / удар</div><div><b>ПКМ</b> — поставить блок</div><div><b>F</b> — фонарь</div><div><b>1–5</b> — выбор предмета</div></div>
+</div></div>
+<div id="overlay"><div class="panel"><div class="brand" id="overlayTag">СИГНАЛ ПОТЕРЯН</div><h2 id="overlayTitle">ТЫ ПОГИБ</h2><p class="sub" id="overlayText">Чанк забрал ещё одного.</p><div class="actions" style="justify-content:center"><button class="primary" id="restart">Начать заново</button><button id="menuBtn">В меню</button></div></div></div>
+<div id="hud">
+<div class="top"><div class="pill">DAY <b id="day">01</b></div><div class="pill">TIME <b id="clock">06:00</b></div><div class="pill">CHUNK <b>0, 0</b></div><div class="pill">THREAT <b id="threat">LOW</b></div></div>
+<div class="stats">
+<div class="stat"><div class="statline"><span>♥ здоровье</span><span id="hpv">100</span></div><div class="track"><div class="fill red" id="hp"></div></div></div>
+<div class="stat"><div class="statline"><span>◆ голод</span><span id="foodv">100</span></div><div class="track"><div class="fill" id="food"></div></div></div>
+<div class="stat"><div class="statline"><span>◉ рассудок</span><span id="mindv">100</span></div><div class="track"><div class="fill blue" id="mind"></div></div></div>
+<div class="stat"><div class="statline"><span>▰ батарея</span><span id="batv">100</span></div><div class="track"><div class="fill" id="bat"></div></div></div>
+</div>
+<div id="crosshair"></div><div id="hint">ЛКМ — добыть блок · ПКМ — поставить · F — фонарь</div><div id="toast"></div><div id="danger"></div>
+<div id="hotbar"><div class="slot active" data-slot="0"><small>1</small>⛏️</div><div class="slot" data-slot="1"><small>2</small>🪵</div><div class="slot" data-slot="2"><small>3</small>🪨</div><div class="slot" data-slot="3"><small>4</small>🕯️</div><div class="slot" data-slot="4"><small>5</small>🍄</div></div>
+</div>
+<div id="mobile"><div class="pad"><button class="up" data-key="KeyW">▲</button><button class="left" data-key="KeyA">◀</button><button class="down" data-key="KeyS">▼</button><button class="right" data-key="KeyD">▶</button></div><div class="mobacts"><button data-action="jump">ПРЫЖОК</button><button data-action="hit">УДАР</button><button data-action="lamp">СВЕТ</button><button data-action="run">БЕГ</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x78917c);scene.fog=new THREE.FogExp2(0x718777,.022);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,120);camera.position.set(0,2,7);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xb6c7ae,0x20271d,1.25);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe6b8,1.8);sun.position.set(-12,22,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
+const lamp=new THREE.SpotLight(0xd9f1cf,0,24,Math.PI/7,.45,1.4);lamp.position.set(0,0,0);lamp.castShadow=false;camera.add(lamp);lamp.target.position.set(0,0,-1);camera.add(lamp.target);scene.add(camera);
+const mat=(color,rough=.95)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const mats={grass:mat(0x587a45),top:mat(0x789b52),dirt:mat(0x59412d),stone:mat(0x69716c),wood:mat(0x765136),leaf:mat(0x294d32),sand:mat(0xb4a36d),ore:mat(0x465b61),mush:mat(0x9b3940),dark:mat(0x101714),eye: new THREE.MeshBasicMaterial({color:0xff202a})};
+const geo=new THREE.BoxGeometry(1,1,1),world=[],colliders=[],blockMap=new Map();
+function addBlock(x,y,z,type='grass',fixed=true){const m=new THREE.Mesh(geo,mats[type]||mats.grass);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;m.userData={x,y,z,type,fixed};scene.add(m);world.push(m);if(y>=0)colliders.push(m);blockMap.set(`${x},${y},${z}`,m);return m}
+function removeBlock(m){scene.remove(m);const i=world.indexOf(m);if(i>=0)world.splice(i,1);const j=colliders.indexOf(m);if(j>=0)colliders.splice(j,1);blockMap.delete(`${m.position.x},${m.position.y},${m.position.z}`)}
+// One compact Minecraft-like chunk with uneven ground and underground rim
+const heights=[];for(let x=-8;x<8;x++){heights[x+8]=[];for(let z=-8;z<8;z++){let h=Math.floor(1+Math.sin(x*.55)*.65+Math.cos(z*.43)*.55+(Math.sin((x+z)*.7)*.35));h=Math.max(0,Math.min(3,h));heights[x+8][z+8]=h;for(let y=-2;y<=h;y++)addBlock(x,y,z,y===h?'top':y>=h-1?'grass':'dirt');}}
+function tree(x,z){let y=heights[x+8]?.[z+8]??1;for(let i=1;i<=3;i++)addBlock(x,y+i,z,'wood');for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=2;dy<=4;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===4?1:0)<5&&Math.random()>.12)addBlock(x+dx,y+dy,z+dz,'leaf')}
+tree(-5,-4);tree(5,-5);tree(-6,4);tree(5,5);tree(1,-7);
+for(let i=0;i<15;i++){let x=Math.floor(Math.random()*14)-7,z=Math.floor(Math.random()*14)-7,y=heights[x+8]?.[z+8]??1;if(Math.random()>.45)addBlock(x,y+1,z,'stone');else{const mushroom=new THREE.Mesh(new THREE.SphereGeometry(.22,7,6),mats.mush);mushroom.position.set(x,y+.65,z);scene.add(mushroom)}}
+for(let x=-8;x<8;x++)for(let z of [-8,7])for(let y=-1;y<4;y++)addBlock(x,y,z,'stone');
+for(let z=-7;z<7;z++)for(let x of [-8,7])for(let y=-1;y<4;y++)addBlock(x,y,z,'stone');
+const floorY=1.8;
+const player={pos:new THREE.Vector3(0,4,6),vel:new THREE.Vector3(),yaw:0,pitch:0,hp:100,food:100,mind:100,battery:100,day:1,time:6,selected:0,flash:true,ground:false,alive:true};
+camera.position.copy(player.pos);
+const keys={};let locked=false,paused=false,started=false,monster=null,monsterHP=3,monsterAttack=0,toastTimer=0,daySeconds=0,hitCooldown=0;
+const ray=new THREE.Raycaster();const center=new THREE.Vector2(0,0);
+function notify(t){$('toast').textContent=t;toastTimer=2.2}
+function pointerLock(){renderer.domElement.requestPointerLock?.()}
+renderer.domElement.addEventListener('click',()=>{if(started&&!paused&&!locked)pointerLock()});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement});
+document.addEventListener('mousemove',e=>{if(!locked||paused)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch));camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyF')toggleLamp();if(e.code==='Escape'&&started&&player.alive)pauseGame();if(e.code.startsWith('Digit'))selectSlot(Number(e.code.slice(5))-1);if(e.code==='KeyE')eatFood()});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+function selectSlot(n){if(n<0||n>4)return;player.selected=n;document.querySelectorAll('.slot').forEach((s,i)=>s.classList.toggle('active',i===n))}
+document.querySelectorAll('.slot').forEach(s=>s.addEventListener('click',()=>selectSlot(+s.dataset.slot)));
+function toggleLamp(){if(player.battery<=0){notify('БАТАРЕЯ РАЗРЯЖЕНА');return}player.flash=!player.flash;lamp.intensity=player.flash?4.5:0;notify(player.flash?'ФОНАРЬ ВКЛЮЧЁН':'ФОНАРЬ ВЫКЛЮЧЕН')}
+lamp.intensity=4.5;
+function eatFood(){if(player.food<95){player.food=Math.min(100,player.food+22);notify('Ты съел гриб. Рассудок немного восстановлен.');player.mind=Math.min(100,player.mind+4)}else notify('Ты пока не голоден')}
+const blocks=['grass','wood','stone','mush','dirt'];let inventory={wood:5,stone:3,mush:2,dirt:0};
+function doAction(place=false){if(!started||paused||!player.alive)return;ray.setFromCamera(center,camera);const hits=ray.intersectObjects(world,false);if(!hits.length||hits[0].distance>5)return;const h=hits[0],m=h.object;if(place){const type=player.selected===1?'wood':player.selected===2?'stone':player.selected===3?'grass':'dirt';if(player.selected===0||player.selected===4){eatFood();return}if((inventory[type]||0)<=0){notify('НЕТ БЛОКОВ');return}const p=m.position.clone().add(h.face.normal);const key=`${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.z)}`;if(!blockMap.has(key)){addBlock(Math.round(p.x),Math.round(p.y),Math.round(p.z),type,false);inventory[type]--;notify('БЛОК УСТАНОВЛЕН')}return}
+if(m.userData.type==='wood'){inventory.wood++;notify('+1 ДЕРЕВО')}else if(m.userData.type==='stone'){inventory.stone++;notify('+1 КАМЕНЬ')}else if(m.userData.type==='grass'||m.userData.type==='dirt'){inventory.dirt++;notify('+1 ЗЕМЛЯ')}else notify('БЛОК СЛОМАН');removeBlock(m)}
+document.addEventListener('mousedown',e=>{if(!locked||paused)return;if(e.button===0)doAction(false);if(e.button===2)doAction(true)});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+function spawnMonster(){if(monster)return;monster=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.75,2.6,.5),mats.dark);body.position.y=1.3;body.castShadow=true;monster.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.65),mats.dark);head.position.y=2.85;monster.add(head);for(let x of [-.2,.2]){const eye=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.05),mats.eye);eye.position.set(x,2.9,-.34);monster.add(eye)}monster.position.set((Math.random()>.5?1:-1)*7,1,(Math.random()-.5)*12);scene.add(monster);monsterHP=3;notify('ТЫ СЛЫШИШЬ ШАГИ...')}
+function killMonster(){if(monster){scene.remove(monster);monster=null;player.mind=Math.min(100,player.mind+8);notify('СУЩНОСТЬ ОТСТУПИЛА')}}
+function damage(n){player.hp=Math.max(0,player.hp-n);$('danger').style.border='18px solid rgba(255,20,30,.25)';setTimeout(()=>$('danger').style.border='0 solid transparent',140);if(player.hp<=0)gameOver()}
+function gameOver(){player.alive=false;document.exitPointerLock?.();$('overlayTag').textContent='СИГНАЛ ПОТЕРЯН';$('overlayTitle').textContent='ТЫ ПОГИБ';$('overlayText').textContent=`Ты продержался ${Math.floor((player.day-1)*24+player.time)} игровых часов. Чанк запомнит тебя.`;$('overlay').style.display='grid'}
+function pauseGame(){paused=!paused;$('overlay').style.display=paused?'grid':'none';$('overlayTag').textContent='ПЕРЕДЫШКА';$('overlayTitle').textContent='ПАУЗА';$('overlayText').textContent='Сущность не ждёт. Возвращайся осторожно.';if(paused)document.exitPointerLock?.()}
+$('restart').onclick=()=>{location.reload()};$('menuBtn').onclick=()=>{location.reload()};
+$('start').onclick=()=>begin(false);$('load').onclick=()=>begin(true);
+function begin(load){$('menu').style.display='none';$('hud').style.display='block';started=true;if(load){try{let s=JSON.parse(localStorage.getItem('rcb_chunk_zero')||'null');if(s){player.hp=s.hp??100;player.food=s.food??100;player.mind=s.mind??100;player.day=s.day??1;player.time=s.time??6;inventory=s.inventory||inventory;player.pos.set(...(s.pos||[0,4,6]));camera.position.copy(player.pos);notify('СОХРАНЕНИЕ ЗАГРУЖЕНО')}}catch(e){notify('СОХРАНЕНИЕ ПОВРЕЖДЕНО')}}if(innerWidth<850)$('mobile').style.display='block';pointerLock();updateHud()}
+function save(){try{localStorage.setItem('rcb_chunk_zero',JSON.stringify({hp:player.hp,food:player.food,mind:player.mind,day:player.day,time:player.time,inventory,pos:player.pos.toArray()}))}catch(e){}}
+window.addEventListener('beforeunload',save);
+function updateHud(){const vals=[['hp',player.hp],['food',player.food],['mind',player.mind],['bat',player.battery]];for(const [id,v] of vals){$(id).style.width=v+'%';$(id+'v').textContent=Math.round(v)}$('day').textContent=String(player.day).padStart(2,'0');$('clock').textContent=String(Math.floor(player.time)).padStart(2,'0')+':'+String(Math.floor((player.time%1)*60)).padStart(2,'0');$('threat').textContent=player.time>19||player.time<5?'CRITICAL':player.time>17?'HIGH':'LOW'}
+const clock=new THREE.Clock();
+function update(dt){if(!started||paused||!player.alive)return;daySeconds+=dt;player.time+=dt*.12;if(player.time>=24){player.time=0;player.day++;}player.food=Math.max(0,player.food-dt*.13);if(player.food===0)damage(dt*.7);player.battery=Math.max(0,player.battery-(player.flash?dt*.22:0));if(player.battery===0&&player.flash){player.flash=false;lamp.intensity=0;notify('ФОНАРЬ ПОГАС')};if(player.time>19||player.time<5){player.mind=Math.max(0,player.mind-dt*.38);if(!monster&&Math.random()<dt*.055)spawnMonster()}else player.mind=Math.min(100,player.mind+dt*.08);if(player.mind<25&&Math.random()<dt*.5){camera.rotation.z=(Math.random()-.5)*.04}else camera.rotation.z*=.9;
+const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);const sprint=keys.ShiftLeft||keys.ShiftRight;const speed=sprint?7:4.3;if(move.lengthSq())move.normalize().multiplyScalar(speed);player.vel.x+=(move.x-player.vel.x)*Math.min(1,dt*12);player.vel.z+=(move.z-player.vel.z)*Math.min(1,dt*12);player.vel.y-=18*dt;if(keys.Space&&player.ground){player.vel.y=7.2;player.ground=false}
+let next=player.pos.clone().addScaledVector(player.vel,dt);next.x=Math.max(-7.35,Math.min(7.35,next.x));next.z=Math.max(-7.35,Math.min(7.35,next.z));let ground=1.2;let gx=Math.round(next.x),gz=Math.round(next.z);ground=(heights[gx+8]?.[gz+8]??1)+2.05;if(next.y<=ground){next.y=ground;player.vel.y=0;player.ground=true}else player.ground=false;player.pos.copy(next);camera.position.copy(player.pos);
+if(monster){const target=player.pos.clone();target.y=1;const dir=target.sub(monster.position);const dist=dir.length();dir.normalize();const lightRepel=player.flash&&player.battery>0&&dist<8;monster.position.addScaledVector(dir,(lightRepel?-1:1)*(lightRepel?1.7:1.35)*dt);monster.lookAt(player.pos.x,monster.position.y,player.pos.z);if(dist<1.6){monsterAttack+=dt;if(monsterAttack>1.1){damage(11);monsterAttack=0}}if(dist>17)killMonster();if(lightRepel&&dist<3)monsterHP-=dt*.45;if(monsterHP<=0)killMonster();$('threat').textContent=dist<5?'DANGER':'HUNTING'}
+if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').textContent=''}if(daySeconds%3<dt)save();updateHud()}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);update(dt);const night=player.time>19||player.time<5;const k=night?0.18:1;hemi.intensity=.22+k*1.03;sun.intensity=k*1.8;scene.fog.color.setHex(night?0x090e13:0x718777);scene.fog.density=night?.038:.022;scene.background.setHex(night?0x080d13:0x78917c);renderer.render(scene,camera)}
+animate();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.action;if(a==='jump'&&player.ground){player.vel.y=7.2;player.ground=false}if(a==='hit')doAction(false);if(a==='lamp')toggleLamp();if(a==='run')keys.ShiftLeft=true}));document.querySelector('[data-action="run"]').addEventListener('pointerup',()=>keys.ShiftLeft=false);
+</script>
+</body>
+</html>

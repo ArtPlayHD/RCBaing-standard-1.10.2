@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17251f">
+<title>Аллея цветов — RCBaing</title>
+<style>
+:root{--ink:#f7f4e9;--muted:#c7d3c2;--glass:#17251fdb;--line:#ffffff26;--gold:#f5d88a;--pink:#f6a6c1}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17251f;color:var(--ink);font-family:Georgia,"Trebuchet MS",sans-serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#0c1a1830,transparent 26%,transparent 70%,#07120c66)}
+header{position:fixed;top:0;left:0;right:0;padding:clamp(10px,2vw,22px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.brand,.stats,.panel,.hint,.controls{background:var(--glass);border:1px solid var(--line);box-shadow:0 12px 38px #06110b55;backdrop-filter:blur(14px)}
+.brand{padding:12px 17px;border-radius:18px;pointer-events:auto}.brand small{display:block;color:#d1d9c9;font:11px Arial;letter-spacing:2px;text-transform:uppercase}.brand strong{font-size:clamp(17px,2.4vw,25px);font-weight:normal}.stats{display:flex;gap:8px;padding:9px;border-radius:17px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}.stat{padding:7px 11px;border-radius:12px;background:#ffffff0c;font:13px Arial;white-space:nowrap}.stat b{color:var(--gold);margin-left:5px}
+.bottom{position:fixed;left:50%;bottom:clamp(12px,2.5vw,25px);transform:translateX(-50%);display:flex;gap:10px;align-items:end;width:min(94vw,780px);justify-content:center;pointer-events:none}
+.panel{border-radius:20px;padding:12px;pointer-events:auto;min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{font:600 13px Arial;border:1px solid #ffffff28;border-radius:13px;padding:11px 14px;color:var(--ink);background:#ffffff12;cursor:pointer;transition:.18s}
+button:hover{background:#ffffff25;transform:translateY(-1px)}button:active{transform:scale(.97)}button.primary{background:linear-gradient(135deg,#e99eb7,#b8799a);color:#251925;border:0}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.hint{position:fixed;left:50%;top:88px;transform:translateX(-50%);padding:9px 15px;border-radius:999px;font:12px Arial;color:#f5eddb;white-space:nowrap;max-width:90vw;text-align:center}
+.side{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:grid;gap:8px}.side button{width:46px;height:46px;padding:0;border-radius:15px;font-size:19px}
+.toast{position:fixed;left:50%;top:20%;transform:translate(-50%,-10px);opacity:0;transition:.3s;background:#182820ed;border:1px solid #ffffff30;border-radius:14px;padding:12px 18px;pointer-events:none;font:14px Arial;box-shadow:0 12px 30px #0006}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:#07110dbb;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(9px)}.modal.open{display:flex}.dialog{width:min(470px,100%);background:#1a2a22;border:1px solid #ffffff30;border-radius:24px;padding:23px;box-shadow:0 25px 80px #0008}.dialog h2{font-weight:normal;margin:0 0 8px;font-size:26px}.dialog p{color:var(--muted);line-height:1.5;font:14px Arial}.dialog .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.dialog .row button{flex:1}
+#mobilePad{display:none;position:fixed;left:14px;bottom:18px;gap:7px;pointer-events:auto}#mobilePad button{width:48px;height:48px;border-radius:50%;padding:0;font-size:18px;background:#17251fbb}
+@media(max-width:650px){header{align-items:flex-start}.brand{padding:9px 12px}.brand small{font-size:9px}.stats{max-width:58vw;gap:5px;padding:6px}.stat{font-size:11px;padding:6px 8px}.bottom{bottom:10px}.panel{padding:9px}.actions{gap:6px}.actions button{padding:10px 11px;font-size:12px}.hint{top:82px;font-size:11px}.side{right:9px}.side button{width:39px;height:39px}#mobilePad{display:flex;flex-direction:column}.mobile-row{display:flex;gap:7px;justify-content:center}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><div class="vignette"></div>
+<header>
+ <div class="brand"><small>RCBAING · cozy game</small><strong>🌷 Аллея цветов</strong></div>
+ <div class="stats">
+  <div class="stat">🪙 Монеты <b id="coins">25</b></div>
+  <div class="stat">🌱 Семена <b id="seeds">5</b></div>
+  <div class="stat">🌼 Урожай <b id="harvest">0</b></div>
+ </div>
+</header>
+<div class="hint" id="hint">Иди по аллее и нажимай на клумбы, чтобы ухаживать за цветами</div>
+<div class="side"><button id="soundBtn" title="Звук">♫</button><button id="helpBtn" title="Помощь">?</button><button id="resetBtn" title="Сбросить прогресс">↻</button></div>
+<div id="mobilePad">
+ <button data-move="up">▲</button><div class="mobile-row"><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div>
+</div>
+<div class="bottom"><div class="panel"><div class="actions">
+ <button id="plantBtn" class="primary">🌱 Посадить</button><button id="waterBtn">💧 Полить</button><button id="pickBtn">🌸 Собрать</button><button id="shopBtn">🧺 Лавка</button>
+ </div></div></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="dialog"><h2 id="modalTitle">Добро пожаловать!</h2><p id="modalText"></p><div class="row" id="modalButtons"></div></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2),player={x:0,z:150},keys={},selected=null;
+let data=JSON.parse(localStorage.getItem('rcb_flower_alley')||'null')||{coins:25,seeds:5,harvest:0,plots:{},unlocked:1};
+let sound=true,particles=[],time=0;
+const plotDefs=[];
+for(let z=280;z<2200;z+=185){plotDefs.push({id:plotDefs.length,x:-1.55,z});plotDefs.push({id:plotDefs.length,x:1.55,z:z+75});}
+function save(){localStorage.setItem('rcb_flower_alley',JSON.stringify(data));ui()}
+function ui(){coins.textContent=data.coins;seeds.textContent=data.seeds;harvest.textContent=data.harvest}
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function project(x,z){let depth=Math.max(.25,1+(z-player.z)/1250),scale=Math.min(1.5,Math.max(.28,depth));return {x:W/2+(x-player.x)*W*.19*scale,y:H*.30+(z-player.z)*H*.00072*scale, s:scale}}
+function pathWidth(z){return W*.17*Math.max(.3,Math.min(1.5,1+(z-player.z)/1250))}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function ellipse(x,y,rx,ry,color){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function flower(x,y,s,color,kind=0){ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ ctx.strokeStyle='#3d7747';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-3,-13,-1,-25);ctx.stroke();
+ ellipse(-5,-10,5,2.5,'#69a65d');ellipse(4,-16,5,2.5,'#75ad65');
+ for(let i=0;i<6;i++){let a=i*Math.PI/3;ellipse(Math.cos(a)*5,-27+Math.sin(a)*5,4.3,6.2,color)}
+ ellipse(0,-27,3.3,3.3,'#f6df8c');ctx.restore()}
+function tree(x,z,size){let p=project(x,z),s=size*p.s;ellipse(p.x,p.y+5*s,15*s,5*s,'#12251a55');ctx.fillStyle='#72513c';ctx.fillRect(p.x-3*s,p.y-28*s,6*s,30*s);ellipse(p.x,p.y-34*s,19*s,21*s,'#315e42');ellipse(p.x-10*s,p.y-39*s,13*s,14*s,'#3f754e');ellipse(p.x+9*s,p.y-43*s,13*s,15*s,'#477e53')}
+function drawBackground(){
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#a8d4c4');sky.addColorStop(.55,'#d7e5c2');sky.addColorStop(1,'#819e69');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ let sun=ctx.createRadialGradient(W*.76,H*.16,2,W*.76,H*.16,H*.36);sun.addColorStop(0,'#fff4c6aa');sun.addColorStop(1,'#fff4c600');ctx.fillStyle=sun;ctx.fillRect(0,0,W,H);
+ // distant rolling hills
+ ctx.fillStyle='#799d79';ctx.beginPath();ctx.moveTo(0,H*.34);for(let x=0;x<=W;x+=30)ctx.lineTo(x,H*.29+Math.sin(x*.008)*H*.025);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle='#658a64';ctx.beginPath();ctx.moveTo(0,H*.43);for(let x=0;x<=W;x+=25)ctx.lineTo(x,H*.37+Math.sin(x*.011+2)*H*.025);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ // path trapezoid receding
+ let top=H*.29,bottom=H*1.12;poly([{x:W/2-W*.055,y:top},{x:W/2+W*.055,y:top},{x:W/2+W*.43,y:bottom},{x:W/2-W*.43,y:bottom}],'#b9a887');
+ poly([{x:W/2-W*.035,y:top},{x:W/2+W*.035,y:top},{x:W/2+W*.34,y:bottom},{x:W/2-W*.34,y:bottom}],'#d2c29d');
+ for(let i=0;i<18;i++){let z=(i*170+((player.z*.65)%170));let y=H*.31+(z/2400)*H*.72;let half=W*.055+(y-H*.29)*.45;ctx.strokeStyle='#a18f70';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2-half,y);ctx.lineTo(W/2+half,y);ctx.stroke()}
+ // far arch
+ ctx.strokeStyle='#426e51';ctx.lineWidth=8;ctx.beginPath();ctx.arc(W/2,H*.31,W*.09,Math.PI,0);ctx.stroke();ctx.fillStyle='#e6f0cf';ctx.font='italic 15px Georgia';ctx.textAlign='center';ctx.fillText('сад начинается здесь',W/2,H*.19);
+}
+function drawWorld(){
+ drawBackground();
+ // ambient plants and trees along path
+ for(let z=250;z<2500;z+=230){for(let side of [-1,1]){let x=side*(3.1+Math.sin(z)*.15),p=project(x,z);tree(x,z,1.05);for(let j=0;j<5;j++){let q=project(x+side*(.35+j*.12),z+25+j*7);flower(q.x,q.y,Math.max(.35,q.s*.8),['#f4a9bd','#f6d58a','#b8a5e8'][j%3])}}}
+ // beds & flowers
+ plotDefs.forEach(def=>{
+  if(def.z>player.z+900||def.z<player.z-350)return;
+  let p=project(def.x,def.z),s=p.s;
+  let w=42*s,h=16*s;
+  poly([{x:p.x-w,y:p.y},{x:p.x-w*.82,y:p.y-h},{x:p.x+w*.82,y:p.y-h},{x:p.x+w,y:p.y}], '#805b42','#d4ae7b');
+  poly([{x:p.x-w*.83,y:p.y-h},{x:p.x-w*.68,y:p.y-h-5*s},{x:p.x+w*.68,y:p.y-h-5*s},{x:p.x+w*.83,y:p.y-h}], '#4e7149');
+  let state=data.plots[def.id]||0;
+  if(state){let n=state===1?3:state===2?5:7;for(let i=0;i<n;i++){let fx=p.x+(i-(n-1)/2)*9*s,fy=p.y-h-7*s-(i%2)*3*s;flower(fx,fy,s*.72,state===1?'#83b86a':state===2?'#f0a6c1':'#e8c66e')}}
+  if(selected===def.id){ctx.strokeStyle='#fff2b0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y-h/2,w*1.25,h*1.7,0,0,Math.PI*2);ctx.stroke()}
+ });
+ // player shadow and avatar
+ let pp=project(0,player.z),py=pp.y;
+ ellipse(pp.x,py+5,13,5,'#203b2b66');
+ ctx.fillStyle='#6a4c3c';ctx.beginPath();ctx.arc(pp.x,py-22,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e8a8a9';ctx.beginPath();ctx.roundRect(pp.x-8,py-17,16,23,7);ctx.fill();
+ ctx.fillStyle='#f0d8a7';ctx.beginPath();ctx.arc(pp.x,py-24,7,0,Math.PI*2);ctx.fill();
+ // particles
+ particles.forEach(a=>{ctx.globalAlpha=Math.max(0,a.life);ellipse(a.x,a.y,2.5,2.5,a.color);ctx.globalAlpha=1});
+}
+function draw(){time+=.016;ctx.clearRect(0,0,W,H);drawWorld();particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.y-=.5;p.life-=.012});requestAnimationFrame(draw)}
+draw();
+function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2100)}
+function nearby(){let best=null,dist=1e9;for(let d of plotDefs){let dd=Math.abs(d.z-player.z)+Math.abs(d.x-player.x)*150;if(dd<dist){dist=dd;best=d}}return dist<240?best:null}
+function action(type){
+ let d=selected!==null?plotDefs.find(x=>x.id===selected):nearby();
+ if(type==='shop'){openModal('Цветочная лавка','Пополняй запасы семян. Каждый пакет стоит 8 монет. Продавай собранные цветы, чтобы заработать.',[['Купить 5 семян · 8🪙',()=>{if(data.coins>=8){data.coins-=8;data.seeds+=5;save();toast('Пять пакетиков семян у тебя!')}else toast('Пока не хватает монет')}],['Продать урожай · +4🪙/шт',()=>{if(data.harvest){data.coins+=data.harvest*4;toast('Урожай продан! +'+data.harvest*4+' монет');data.harvest=0;save()}else toast('Сначала собери цветы!')}],['Закрыть',closeModal]]);return}
+ if(!d){toast('Подойди поближе к клумбе или нажми на неё');return}
+ selected=d.id;let state=data.plots[d.id]||0;
+ if(type==='plant'){if(state){toast('На этой клумбе уже что-то растёт');return}if(data.seeds<1){toast('Нет семян — загляни в лавку');return}data.seeds--;data.plots[d.id]=1;toast('Семена посажены. Полей клумбу!')}
+ if(type==='water'){if(state!==1&&state!==2){toast('Сначала посади семена');return}data.plots[d.id]=state+1;toast(state===1?'Капельки напоили росток!':'Цветы распустились — можно собирать!')}
+ if(type==='pick'){if(state!==3){toast('Цветам нужно ещё немного заботы');return}delete data.plots[d.id];data.harvest++;data.coins+=2;toast('Красота! +1 цветок и 2 монеты 🌸');for(let i=0;i<16;i++){let p=project(d.x,d.z);particles.push({x:p.x+(Math.random()-.5)*60,y:p.y-20-Math.random()*30,life:1,color:['#ffd4e3','#fff0ae','#d8caff'][i%3]})}}
+ save();
+}
+function openModal(title,txt,buttons){modal.classList.add('open');modalTitle.textContent=title;modalText.textContent=txt;modalButtons.innerHTML='';buttons.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;if(i===0)b.className='primary';b.onclick=fn;modalButtons.appendChild(b)})}
+function closeModal(){modal.classList.remove('open')}
+document.getElementById('plantBtn').onclick=()=>action('plant');document.getElementById('waterBtn').onclick=()=>action('water');document.getElementById('pickBtn').onclick=()=>action('pick');document.getElementById('shopBtn').onclick=()=>action('shop');
+document.getElementById('helpBtn').onclick=()=>openModal('Как играть','Управляй персонажем клавишами WASD или стрелками. Нажимай на клумбы, чтобы выбрать их. Посади семена → полей дважды → собери цветы. В лавке покупай семена и продавай урожай. Прогресс сохраняется автоматически.',[['Понятно!',closeModal]]);
+document.getElementById('soundBtn').onclick=()=>{sound=!sound;soundBtn.textContent=sound?'♫':'♪';toast(sound?'Звук включён':'Звук выключен')};
+document.getElementById('resetBtn').onclick=()=>openModal('Начать заново?','Весь прогресс сада будет сброшен.',[['Сбросить',()=>{data={coins:25,seeds:5,harvest:0,plots:{},unlocked:1};save();selected=null;closeModal();toast('Сад снова ждёт тебя!')}],['Отмена',closeModal]]);
+canvas.addEventListener('pointerdown',e=>{let best=null,bd=1e9;plotDefs.forEach(d=>{let p=project(d.x,d.z),dist=Math.hypot(e.clientX-p.x,e.clientY-(p.y-10*p.s));if(dist<bd){bd=dist;best=d}});if(best&&bd<Math.max(45,65*project(best.x,best.z).s)){selected=best.id;toast('Клумба выбрана — выбери действие внизу')}});
+function move(dx,dz){player.x=Math.max(-2.1,Math.min(2.1,player.x+dx));player.z=Math.max(80,Math.min(2350,player.z+dz));let section=Math.floor(player.z/600)+1;if(section>data.unlocked){data.unlocked=section;toast('Открыт новый участок аллеи! 🌷');save()}}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e'){let d=nearby();if(d){selected=d.id;toast('Клумба выбрана')}}if(k==='escape')closeModal()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-move]').forEach(b=>{let m=b.dataset.move,fn=e=>{e.preventDefault();keys['mobile_'+m]=true},up=e=>{e.preventDefault();keys['mobile_'+m]=false};b.addEventListener('pointerdown',fn);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up))});
+setInterval(()=>{let dx=0,dz=0;if(keys.w||keys.arrowup||keys.mobile_up)dz+=7;if(keys.s||keys.arrowdown||keys.mobile_down)dz-=7;if(keys.a||keys.arrowleft||keys.mobile_left)dx-=.075;if(keys.d||keys.arrowright||keys.mobile_right)dx+=.075;if(dx||dz)move(dx,dz);},30);
+ui();
+if(!localStorage.getItem('rcb_flower_intro')){openModal('Добро пожаловать в Аллею цветов 🌷','Это твой маленький уголок спокойствия. Исследуй сад, выращивай цветы и постепенно открывай новые участки. Твой путь начинается прямо сейчас!',[['Начать прогулку',()=>{localStorage.setItem('rcb_flower_intro','1');closeModal()}]])}
+})();
+</script>
+</body></html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аля v6 ULTRA — RCBaing</title>
+<style>
+:root{color-scheme:dark;--bg:#080a12;--panel:#111625;--panel2:#171e30;--line:#ffffff14;--text:#f4f6ff;--muted:#9ba7c2;--a:#8c7bff;--b:#4ed9e8;--pink:#ff70a6;--good:#61d9a5;--danger:#ff687c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#6654ff25,transparent 34%),radial-gradient(ellipse at 90% 15%,#27c9df12,transparent 30%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,"Segoe UI",sans-serif;min-height:100vh;padding:22px 14px}
+button,input,textarea{font:inherit}button{cursor:pointer}.app{width:min(1060px,100%);margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px}
+.sidebar,.main{background:#0f1421d9;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px #0003}.sidebar{padding:17px;display:flex;flex-direction:column;gap:14px}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,var(--a),var(--pink));box-shadow:0 0 30px #8c7bff45}.brand h1{font-size:17px;margin:0}.brand small{color:var(--muted);font-size:10px;letter-spacing:.13em}
+.section-label{font-size:10px;color:#7f8ba8;letter-spacing:.16em;text-transform:uppercase;margin:8px 0 0}.nav{display:grid;gap:7px}.nav button,.tool,.secondary{border:1px solid var(--line);background:#ffffff06;color:var(--text);border-radius:12px;padding:10px 12px;text-align:left;font-size:12px;font-weight:700}.nav button:hover,.tool:hover,.secondary:hover{border-color:#8c7bff88;background:#8c7bff12}.nav button.active{background:linear-gradient(110deg,#7666ed33,#4ed9e81a);border-color:#8c7bff77}.side-bottom{margin-top:auto}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}.dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 12px #61d9a5}
+.main{min-height:calc(100vh - 44px);display:flex;flex-direction:column;overflow:hidden}.top{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.top h2{font-size:16px;margin:0}.top p{font-size:11px;color:var(--muted);margin:2px 0 0}.top-actions{display:flex;gap:7px}.iconbtn{width:36px;height:36px;border:1px solid var(--line);background:#ffffff08;color:var(--text);border-radius:11px}
+.chat{padding:20px;flex:1;min-height:380px;max-height:calc(100vh - 260px);overflow:auto;display:flex;flex-direction:column;gap:12px}.welcome{margin:auto;max-width:510px;text-align:center;padding:28px 12px}.welcome .orb{width:76px;height:76px;border-radius:26px;margin:0 auto 15px;display:grid;place-items:center;font-size:35px;background:linear-gradient(135deg,#8c7bff33,#ff70a633);border:1px solid #ffffff20;box-shadow:0 0 55px #8c7bff24}.welcome h3{font-size:23px;margin:0 0 7px}.welcome p{color:var(--muted);font-size:13px}.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:16px}.chip{border:1px solid var(--line);background:#ffffff07;color:#cbd2e8;border-radius:30px;padding:8px 12px;font-size:11px}
+.msg{max-width:min(85%,720px);padding:12px 15px;border:1px solid var(--line);border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .2s ease;font-size:14px}.msg.ai{align-self:flex-start;background:#171d2d;border-radius:17px 17px 17px 5px}.msg.me{align-self:flex-end;background:linear-gradient(120deg,#55469b,#694b91);border-color:#ffffff20;border-radius:17px 17px 5px 17px}.meta{font-size:10px;color:#9ba7c2;margin-top:7px}.msg-tools{display:flex;gap:6px;margin-top:7px}.msg-tools button{border:0;background:#ffffff0b;color:#aeb9d3;border-radius:7px;padding:4px 7px;font-size:10px}
+.composer{padding:14px 18px 17px;border-top:1px solid var(--line);background:#0b101c}.input-wrap{display:flex;gap:9px;align-items:flex-end}.input-wrap textarea{flex:1;resize:none;min-height:48px;max-height:130px;background:#151c2c;border:1px solid var(--line);border-radius:15px;padding:13px 15px;color:var(--text);outline:none}.input-wrap textarea:focus,input:focus{border-color:var(--a);box-shadow:0 0 0 3px #8c7bff18}.send{height:48px;padding:0 20px;border:0;border-radius:14px;background:linear-gradient(110deg,var(--a),#549dff);color:white;font-weight:800}.composer-hint{font-size:10px;color:#77839f;margin:8px 3px 0}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.tool{padding:8px 10px;font-size:11px}
+.panel{padding:20px;display:none;overflow:auto}.panel.active{display:block}.panel h3{margin:0 0 5px;font-size:19px}.sub{color:var(--muted);font-size:12px;margin:0 0 18px}.card{background:#171e2e;border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:11px;color:var(--muted)}.field input,.field textarea{width:100%;background:#0d1320;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text);outline:none}.field textarea{min-height:100px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.primary{border:0;border-radius:11px;padding:10px 14px;background:linear-gradient(110deg,var(--a),#549dff);color:white;font-weight:800;font-size:12px}.danger{border:1px solid #ff687c55;background:#ff687c12;color:#ff9aaa;border-radius:11px;padding:10px 14px;font-weight:700;font-size:12px}.list{display:grid;gap:8px}.item{padding:12px;background:#0d1320;border:1px solid var(--line);border-radius:12px;font-size:12px}.item small{display:block;color:var(--muted);margin-top:5px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#0d1320;border:1px solid var(--line);padding:12px;border-radius:12px}.stat b{display:block;font-size:21px}.stat span{font-size:10px;color:var(--muted)}.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.toggle input{accent-color:var(--a)}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#202940;border:1px solid #8c7bff66;border-radius:12px;padding:10px 16px;font-size:12px;transition:.2s;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}.typing{color:var(--muted)}.typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--a);margin:0 2px;animation:blink .8s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes blink{50%{opacity:.2}}@keyframes pop{from{opacity:0;transform:translateY(5px)}}
+@media(max-width:760px){body{padding:9px}.app{grid-template-columns:1fr}.sidebar{padding:12px}.sidebar .nav{grid-template-columns:repeat(4,1fr)}.nav button{text-align:center;padding:9px 5px;font-size:10px}.sidebar .section-label,.side-bottom{display:none}.main{min-height:calc(100vh - 150px)}.chat{max-height:none;min-height:42vh}.top{padding:13px}.msg{max-width:94%}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">✦</div><div><h1>Аля v6 ULTRA</h1><small>RCBAING INTELLIGENCE</small></div></div>
+  <div class="section-label">Рабочая область</div>
+  <nav class="nav">
+    <button class="active" data-page="chat">✦ Чат</button>
+    <button data-page="memory">🧠 Память</button>
+    <button data-page="teach">🎓 Обучение</button>
+    <button data-page="settings">⚙ Настройки</button>
+  </nav>
+  <div class="section-label">Инструменты</div>
+  <div class="nav">
+    <button id="exportBtn">⇩ Экспорт памяти</button>
+    <button id="importBtn">⇧ Импорт памяти</button>
+    <button id="newChatBtn">＋ Новый диалог</button>
+  </div>
+  <div class="side-bottom"><div class="status"><span class="dot"></span><span id="statusText">Локальная память активна</span></div><p style="font-size:10px;color:#687590">v6.0 · один HTML-файл</p></div>
+  <input id="importFile" type="file" accept="application/json" hidden>
+</aside>
+<main class="main">
+  <header class="top"><div><h2 id="pageTitle">Чат с Алей</h2><p id="pageDesc">Общение, поиск знаний и обучение</p></div><div class="top-actions"><button class="iconbtn" id="clearChat" title="Очистить диалог">⌫</button></div></header>
+  <section class="chat" id="chatPage">
+    <div class="welcome" id="welcome"><div class="orb">✦</div><h3>Привет! Я Аля.</h3><p>Я могу искать справочную информацию, запоминать факты и учиться отвечать на твои вопросы. Чем займёмся?</p><div class="chips"><button class="chip" data-prompt="Что такое искусственный интеллект?">Что такое ИИ?</button><button class="chip" data-prompt="Расскажи про космос">Космос</button><button class="chip" data-prompt="Что ты умеешь?">Что ты умеешь?</button></div></div>
+  </section>
+  <section class="composer" id="composer">
+    <div class="input-wrap"><textarea id="ask" rows="1" placeholder="Напиши сообщение Але…" aria-label="Сообщение"></textarea><button class="send" id="sendBtn">Отправить</button></div>
+    <div class="toolbar"><button class="tool" id="autoSearch">🌐 Поиск: включён</button><button class="tool" id="quickTeach">🎓 Научить ответу</button><button class="tool" id="showMemory">🧠 Моя память</button></div>
+    <div class="composer-hint">Enter — отправить · Shift + Enter — новая строка · Данные хранятся в этом браузере</div>
+  </section>
+  <section class="panel" id="memoryPage"><h3>🧠 Память Али</h3><p class="sub">Факты и знания, которые Аля сохранила в этом браузере.</p><div class="stats"><div class="stat"><b id="memCount">0</b><span>Фактов</span></div><div class="stat"><b id="pairCount">0</b><span>Обученных ответов</span></div><div class="stat"><b id="sourceCount">0</b><span>Источников</span></div></div><div class="field"><label>Поиск по памяти</label><input id="memorySearch" placeholder="Найти факт…"></div><div class="list" id="memoryList"></div><div class="row" style="margin-top:12px"><button class="primary" id="exportMemory2">Экспорт JSON</button><button class="danger" id="wipeMemory">Очистить память</button></div></section>
+  <section class="panel" id="teachPage"><h3>🎓 Обучение Али</h3><p class="sub">Добавь вопрос и правильный ответ. Аля будет использовать их в будущих диалогах.</p><div class="card"><div class="field"><label>Вопрос</label><input id="teachQ" placeholder="Например: Как зовут помощницу?"></div><div class="field"><label>Ответ</label><textarea id="teachA" placeholder="Например: Меня зовут Аля, я помощница RCBaing."></textarea></div><button class="primary" id="saveTeach">Сохранить знания</button></div><h3 style="font-size:15px;margin-top:20px">Добавить текст в память</h3><div class="card"><div class="field"><label>Текст для изучения</label><textarea id="learnText" placeholder="Вставь текст. Аля разделит его на отдельные факты."></textarea></div><button class="primary" id="saveText">Изучить текст</button></div></section>
+  <section class="panel" id="settingsPage"><h3>⚙ Настройки</h3><p class="sub">Управление поиском, ответами и хранением данных.</p><div class="card">
+    <div class="toggle"><span>Автоматический поиск в открытых источниках</span><input type="checkbox" id="settingSearch" checked></div>
+    <div class="toggle"><span>Показывать пояснения к ответам</span><input type="checkbox" id="settingMeta" checked></div>
+    <div class="toggle"><span>Сохранять историю диалога</span><input type="checkbox" id="settingHistory" checked></div>
+    <div class="toggle"><span>Использовать обученные ответы</span><input type="checkbox" id="settingPairs" checked></div>
+  </div><div class="card"><b style="font-size:13px">О программе</b><p style="font-size:12px;color:var(--muted)">Аля v6 ULTRA — браузерный помощник RCBaing. Это локальная программа с поиском по справочным API и собственной базой знаний. Она не является облачной большой языковой моделью. Для сложного свободного диалога потребуется подключение настоящего ИИ через серверный API; секретный API-ключ нельзя хранить в публичном HTML.</p></div><button class="danger" id="resetAll">Сбросить приложение полностью</button></section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='rcbaing_alya_v6';
+const defaults={facts:[],pairs:[],history:[],sources:{},settings:{search:true,meta:true,history:true,pairs:true}};
+let db;
+try{db={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){db={...defaults};}
+db.facts=Array.isArray(db.facts)?db.facts:[];db.pairs=Array.isArray(db.pairs)?db.pairs:[];db.history=Array.isArray(db.history)?db.history:[];db.sources=db.sources||{};db.settings={...defaults.settings,...(db.settings||{})};
+let busy=false,lastTopic='',shownFacts=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast('Не удалось сохранить: возможно, переполнено хранилище');}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2300)};
+const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9\s]/gi,' ').replace(/\s+/g,' ').trim();
+const words=s=>norm(s).split(' ').filter(w=>w.length>2&&!STOP.has(w));
+const STOP=new Set('что это как кто где когда зачем такой такая такое про расскажи объясни мне пожалуйста для или есть был была были быть его ее они она оно этот эта эти при над под без надже что-то'.split(' '));
+function addFact(text,source='user'){const s=String(text).replace(/\s+/g,' ').trim();if(s.length<18||s.length>700||db.facts.includes(s))return false;db.facts.push(s);if(db.facts.length>8000)db.facts.splice(0,db.facts.length-8000);db.sources[source]=(db.sources[source]||0)+1;return true;}
+function splitFacts(text){return String(text).replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.length>=18&&x.length<=700);}
+function scoreFact(query,fact){const q=words(query),f=words(fact);if(!q.length||!f.length)return 0;const set=new Set(f);let score=0;for(const w of q)if(set.has(w))score+=1+Math.log(1+q.length/(f.filter(x=>x===w).length||1));const overlap=score/q.length;return overlap+(norm(fact).includes(norm(query))?.8:0);}
+function bestFacts(q,n=4,exclude=[]){return db.facts.map((f,i)=>({f,i,s:scoreFact(q,f)})).filter(x=>x.s>=.22&&!exclude.includes(x.f)).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.f);}
+function extractTopic(q){let s=norm(q).replace(/^(что такое|что это|кто такой|кто такая|расскажи про|расскажи о|объясни|опиши)\s+/,'');return s.split(' ').filter(w=>!STOP.has(w)).slice(0,5).join(' ');}
+function addMessage(who,text,note=''){const welcome=$('welcome');if(welcome)welcome.remove();const d=document.createElement('div');d.className='msg '+(who==='me'?'me':'ai');const body=document.createElement('div');body.textContent=text;d.appendChild(body);if(note&&db.settings.meta){const m=document.createElement('div');m.className='meta';m.textContent=note;d.appendChild(m);}if(who!=='me'){const tools=document.createElement('div');tools.className='msg-tools';const copy=document.createElement('button');copy.textContent='Копировать';copy.onclick=()=>{navigator.clipboard?.writeText(text).then(()=>toast('Ответ скопирован')).catch(()=>toast('Не удалось скопировать'));};tools.appendChild(copy);d.appendChild(tools);} $('chatPage').appendChild(d);$('chatPage').scrollTop=$('chatPage').scrollHeight;return d;}
+function saveHistory(role,text){if(!db.settings.history)return;db.history.push({role,text,time:Date.now()});if(db.history.length>300)db.history.splice(0,db.history.length-300);save();}
+function showChatHistory(){if(!db.history.length)return; $('welcome')?.remove();for(const m of db.history){const d=document.createElement('div');d.className='msg '+(m.role==='me'?'me':'ai');d.textContent=m.text;$('chatPage').appendChild(d);}}
+function replyPair(q){if(!db.settings.pairs||!db.pairs.length)return null;let best=null,score=0;for(const p of db.pairs){const s=scoreFact(q,p.q);if(s>score){score=s;best=p;}}return score>=.55?best.a:null;}
+async function wikiSearch(q){const url='https://ru.wikipedia.org/w/api.php?origin=*&format=json&action=query&list=search&srlimit=3&srsearch='+encodeURIComponent(q);const r=await fetch(url);if(!r.ok)throw Error('Wikipedia HTTP '+r.status);const data=await r.json();return (data.query?.search||[]).map(x=>x.title);}
+async function wikiExtract(title){const url='https://ru.wikipedia.org/w/api.php?origin=*&format=json&action=query&prop=extracts&explaintext=1&exchars=5000&redirects=1&titles='+encodeURIComponent(title);const r=await fetch(url);if(!r.ok)throw Error('Wikipedia HTTP '+r.status);const d=await r.json();const p=Object.values(d.query?.pages||{})[0];return p?.extract||'';}
+async function searchWeb(q){const titles=await wikiSearch(q);if(!titles.length)return {facts:[],source:''};let all=[];for(const title of titles){try{const text=await wikiExtract(title);if(text){for(const f of splitFacts(text))if(addFact(f,'Wikipedia'))all.push(f);}}catch(e){}}return {facts:bestFacts(q,4),source:'Русская Википедия'};}
+function greetings(q){if(/^(привет|здравств|хай|hello|добрый день|доброе утро)/.test(norm(q)))return 'Привет! ✦ Рада тебя видеть. Что будем изучать сегодня?';if(/как дела/.test(norm(q)))return 'Отлично! Моя память готова к новым знаниям 🙂 А у тебя как?';if(/кто ты|что ты умеешь/.test(norm(q)))return 'Я Аля v6 ULTRA — браузерный помощник RCBaing. Я ищу справочные сведения, сохраняю факты, отвечаю по обученным примерам и помню историю на этом устройстве. Для полноценного свободного ИИ нужен подключённый серверный API.';return null;}
+async function send(raw){const q=String(raw||'').trim();if(!q||busy)return;addMessage('me',q);saveHistory('me',q);$('ask').value='';const command=q.toLowerCase();
+if(command.startsWith('запомни:')){const parts=q.slice(8).split('=');if(parts.length>=2){const question=parts.shift().trim(),answer=parts.join('=').trim();db.pairs.push({q:question,a:answer});save();addMessage('ai','Запомнила! Теперь буду использовать этот ответ на похожий вопрос.');saveHistory('ai','Запомнила! Теперь буду использовать этот ответ на похожий вопрос.');}else{addMessage('ai','Формат: запомни: вопрос = правильный ответ');}return;}
+if(command.startsWith('учи:')){const n=splitFacts(q.slice(4)).filter(addFact);save();renderMemory();const a='Готово! Добавлено фактов: '+n.length;addMessage('ai',a);saveHistory('ai',a);return;}
+if(command==='память'||command==='память:'){const a=db.facts.slice(-8).reverse();const answer=a.length?'Последние факты:\n'+a.map((x,i)=>(i+1)+'. '+x).join('\n'):'Пока память пуста. Научи меня через раздел «Обучение».';addMessage('ai',answer);saveHistory('ai',answer);return;}
+const small=greetings(norm(q));if(small){addMessage('ai',small);saveHistory('ai',small);return;}
+const pair=replyPair(q);if(pair){addMessage('ai',pair,'обученный ответ');saveHistory('ai',pair);return;}
+busy=true;$('sendBtn').disabled=true;const typing=addMessage('ai','Ищу подходящие сведения…');typing.classList.add('typing');
+try{
+ let topic=/^(а еще|и еще|подробнее|продолжай|дальше)/i.test(command)&&lastTopic?lastTopic:extractTopic(q);
+ if(!topic)topic=q;
+ let found=bestFacts(topic,5,shownFacts);
+ let source='локальная память';
+ if(!found.length&&db.settings.search){const result=await searchWeb(topic);found=result.facts;source=result.source||'открытые источники';}
+ typing.remove();
+ let answer;
+ if(found.length){lastTopic=topic;shownFacts=shownFacts.concat(found);answer=found.map((f,i)=>(i+1)+'. '+f).join('\n');addMessage('ai',answer,'найдено по теме «'+topic+'» · '+source);saveHistory('ai',answer);}
+ else{answer='Не нашла достаточно надёжных сведений по запросу «'+topic+'».\n\nПопробуй уточнить формулировку или добавь знания через раздел «Обучение». Я не буду придумывать ответ, если не нашла подтверждений.';addMessage('ai',answer,'поиск завершён');saveHistory('ai',answer);}
+}catch(e){typing.remove();const a='Не удалось выполнить поиск. Проверь подключение к интернету или попробуй ещё раз. ('+e.message+')';addMessage('ai',a);saveHistory('ai',a);}
+finally{busy=false;$('sendBtn').disabled=false;$('ask').focus();updateStats();}
+}
+function renderMemory(){const q=norm($('memorySearch')?.value||'');const facts=db.facts.filter(f=>!q||norm(f).includes(q));$('memoryList').innerHTML='';if(!facts.length){$('memoryList').textContent='Подходящих фактов пока нет.';return;}facts.slice(-250).reverse().forEach((f,i)=>{const d=document.createElement('div');d.className='item';d.textContent=f;const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.style.marginTop='8px';del.onclick=()=>{const index=db.facts.indexOf(f);if(index>=0)db.facts.splice(index,1);save();renderMemory();updateStats();};d.appendChild(del);$('memoryList').appendChild(d);});}
+function updateStats(){$('memCount').textContent=db.facts.length;$('pairCount').textContent=db.pairs.length;$('sourceCount').textContent=Object.keys(db.sources).length;}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RCBaing-Alya-memory.json';a.click();URL.revokeObjectURL(a.href);toast('Экспорт памяти готов');}
+function switchPage(page){document.querySelectorAll('.nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('chatPage').style.display=page==='chat'?'flex':'none';$('composer').style.display=page==='chat'?'block':'none';document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));if(page!=='chat')$(page+'Page').classList.add('active');const titles={chat:['Чат с Алей','Общение, поиск знаний и обучение'],memory:['Память Али','Управление сохранёнными фактами'],teach:['Обучение Али','Добавляй правильные ответы и новые знания'],settings:['Настройки','Управление поведением приложения']};$('pageTitle').textContent=titles[page][0];$('pageDesc').textContent=titles[page][1];if(page==='memory')renderMemory();}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
+document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>send(b.dataset.prompt));
+$('sendBtn').onclick=()=>send($('ask').value);$('ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('ask').value);}});
+$('autoSearch').onclick=()=>{db.settings.search=!db.settings.search;$('settingSearch').checked=db.settings.search;updateSearchButton();save();};
+function updateSearchButton(){$('autoSearch').textContent='🌐 Поиск: '+(db.settings.search?'включён':'выключен');}
+$('quickTeach').onclick=()=>switchPage('teach');$('showMemory').onclick=()=>switchPage('memory');$('clearChat').onclick=()=>{if(confirm('Очистить текущий диалог?')){$('chatPage').innerHTML='';db.history=[];save();toast('Диалог очищен');}};
+$('newChatBtn').onclick=()=>{if(confirm('Начать новый диалог? Текущая история будет очищена, память останется.')){$('chatPage').innerHTML='';db.history=[];lastTopic='';shownFacts=[];save();switchPage('chat');toast('Новый диалог готов');}};
+$('saveTeach').onclick=()=>{const q=$('teachQ').value.trim(),a=$('teachA').value.trim();if(!q||!a){toast('Заполни оба поля');return;}db.pairs.push({q,a});save();$('teachQ').value='';$('teachA').value='';updateStats();toast('Новый ответ выучен!');};
+$('saveText').onclick=()=>{const n=splitFacts($('learnText').value).filter(f=>addFact(f,'user'));save();$('learnText').value='';renderMemory();updateStats();toast('Добавлено фактов: '+n.length);};
+$('memorySearch').oninput=renderMemory;$('exportBtn').onclick=exportData;$('exportMemory2').onclick=exportData;
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data.facts)||!Array.isArray(data.pairs))throw Error('Неверный формат файла');let n=0;data.facts.forEach(f=>{if(addFact(f,'import'))n++;});data.pairs.forEach(p=>{if(p&&p.q&&p.a&&!db.pairs.some(x=>x.q===p.q&&x.a===p.a))db.pairs.push({q:String(p.q),a:String(p.a)});});save();renderMemory();updateStats();toast('Импортировано фактов: '+n);}catch(err){toast('Не удалось прочитать файл памяти');}e.target.value='';};
+$('wipeMemory').onclick=()=>{if(confirm('Удалить все факты и обученные ответы? Это нельзя отменить.')){db.facts=[];db.pairs=[];db.sources={};save();renderMemory();updateStats();toast('Память очищена');}};
+$('resetAll').onclick=()=>{if(confirm('Полностью сбросить память, историю и настройки?')){localStorage.removeItem(KEY);location.reload();}};
+[['settingSearch','search'],['settingMeta','meta'],['settingHistory','history'],['settingPairs','pairs']].forEach(([id,key])=>{$(id).checked=!!db.settings[key];$(id).onchange=()=>{db.settings[key]=$(id).checked;save();updateSearchButton();};});
+$('settingSearch').checked=db.settings.search;updateSearchButton();updateStats();showChatHistory();
+})();
+</script>
+</body>
+</html>
